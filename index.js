@@ -1,7 +1,7 @@
 import z from '@deepseek-ai/schemastery';
 
 /** Values accepted by the `preset` preference. */
-export const MECHA_PRESETS = ['cryo', 'ember', 'synth', 'off'];
+export const MECHA_PRESETS = ['cryo', 'ember', 'synth', 'rheinmetall', 'future', 'off'];
 
 /** Persisted user preference, surfaced to the browser through configForms. */
 export const Config = z.object({

@@ -1,8 +1,7 @@
 {
   "name": "dsh-plugin-mecha-theme",
-  "version": "0.1.1",
-  "private": true,
-  "description": "Futuristic mecha interface presets for DeepSeek Harness: Cryo, Ember and Synth.",
+  "version": "0.2.0",
+  "description": "Futuristic mecha interface presets for DeepSeek Harness: Cryo, Ember, Synth, Rheinmetall and Future Mecha, with symmetric top-bottom light bands, breathing beacons and instant smooth theme switching.",
   "license": "MIT",
   "author": "wu1234123",
   "homepage": "https://github.com/wu1234123/dsh-plugin-mecha-theme#readme",

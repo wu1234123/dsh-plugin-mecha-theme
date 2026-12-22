@@ -76,7 +76,41 @@ window.__ModuleLoader__.load({
       swatches: ['#d96bff', '#7c8cff', '#f3ecff'],
     };
 
-    const ACTIVE_PRESETS = [CRYO, EMBER, SYNTH];
+    const RHEINMETALL = {
+      value: 'rheinmetall', themeId: 'mecha-rheinmetall', index: '04', code: 'RHEIN', en: 'Rheinmetall', scheme: 'light',
+      accent: '#8c6820', accentHover: '#6e5014', accent2: '#58636f', hot: '#a6433a',
+      accentRgb: '140 104 32', accent2Rgb: '88 99 111', hotRgb: '166 67 58',
+      bg0: '#e5e7e9', bg1: '#edf0f2', bg2: '#f6f7f8', bg3: '#dce0e4', overlay: '#fbfbf8',
+      bgRgb: '229 231 233', bg2Rgb: '246 247 248', sidebar: '#e0e4e7',
+      text: '#1c232b', text2: '#394450', text3: '#5a6673', textMuted: '#7d8995', textDim: '#acb6c0',
+      ink: '#fffaf0', green: '#237a57', red: '#b53b49', amber: '#8f6212', violet: '#6558a8',
+      border1: 'rgba(72,82,92,0.09)', border2: 'rgba(92,96,94,0.17)',
+      border3: 'rgba(140,104,32,0.34)', border4: 'rgba(140,104,32,0.58)',
+      codeBg: '#e2e5e8', codeBanner: '#d8dde1', codeInline: '#ebe4d5',
+      codeSel: '#dcd2bc', codeUnsel: '#eceef0', codePlaceholder: '#e1e4e7',
+      codeTag: '#e1ddd2', codeCitation: '#dfe3e6',
+      scroll1: '#cdd3d8', scroll2: '#b4bdc5', scrollHover1: '#b7c0c8', scrollHover2: '#96a2ad',
+      swatches: ['#f2f4f5', '#c5c9cd', '#8c6820'],
+    };
+
+    const FUTURE = {
+      value: 'future', themeId: 'mecha-future', index: '05', code: 'FUTURE', en: 'Future Mecha', scheme: 'light',
+      accent: '#0062e6', accentHover: '#004bb8', accent2: '#009fd8', hot: '#e83e8c',
+      accentRgb: '0 98 230', accent2Rgb: '0 159 216', hotRgb: '232 62 140',
+      bg0: '#f2f7ff', bg1: '#f9fcff', bg2: '#ffffff', bg3: '#e6f0fb', overlay: '#ffffff',
+      bgRgb: '242 247 255', bg2Rgb: '255 255 255', sidebar: '#ebf4ff',
+      text: '#0c1b2e', text2: '#2a4160', text3: '#526e90', textMuted: '#7c95b4', textDim: '#b6c9df',
+      ink: '#ffffff', green: '#067a58', red: '#c7294e', amber: '#9f6400', violet: '#5256cf',
+      border1: 'rgba(0,100,220,0.07)', border2: 'rgba(0,120,255,0.15)',
+      border3: 'rgba(0,120,255,0.30)', border4: 'rgba(0,130,255,0.50)',
+      codeBg: '#eef6ff', codeBanner: '#e0edfb', codeInline: '#dbeaff',
+      codeSel: '#c5deff', codeUnsel: '#f4f9ff', codePlaceholder: '#e8f2fd',
+      codeTag: '#ddeeff', codeCitation: '#e6f1ff',
+      scroll1: '#d5e6fa', scroll2: '#b1d1f6', scrollHover1: '#b7d6f8', scrollHover2: '#8abbf0',
+      swatches: ['#ffffff', '#0062e6', '#009fd8'],
+    };
+
+    const ACTIVE_PRESETS = [CRYO, EMBER, SYNTH, RHEINMETALL, FUTURE];
     const PRESET_LIST = [...ACTIVE_PRESETS, NEUTRAL];
     const PRESET_BY_KEY = Object.fromEntries(PRESET_LIST.map((p) => [p.value, p]));
 
@@ -99,11 +133,15 @@ window.__ModuleLoader__.load({
       'preset.ember.tag': '碳黑装甲 · 琥珀热能',
       'preset.synth': '幻紫协议',
       'preset.synth.tag': '黑曜石基底 · 电紫霓虹',
+      'preset.rheinmetall': '莱茵金属',
+      'preset.rheinmetall.tag': '灰白装甲 · 暗金嵌线',
+      'preset.future': '未来机甲',
+      'preset.future.tag': '亮白外甲 · 苍蓝动力',
       'preset.off': '原厂外观',
       'preset.off.tag': '解除涂装 · 恢复原厂主题',
       'settings.title': '机甲主题 · 预设涂装',
-      'settings.description': '为界面加载未来机械涂装：冷冽金属底材、霓虹描边、战术网格与 HUD 叠层。选择即生效，并会自动记住你的预设。',
-      'settings.badge': 'PRESET ENGINE · 3 UNITS',
+      'settings.description': '为界面加载未来机械涂装：金属底材、战术网格、环绕流光与呼吸灯。每套涂装都有独立配色与动态节奏，选择即生效并自动记住你的预设。',
+      'settings.badge': 'PRESET ENGINE · 5 UNITS',
       'settings.select': '应用预设',
       'settings.status.ready': '预设已同步',
       'settings.status.syncing': '正在保存预设…',
@@ -133,11 +171,15 @@ window.__ModuleLoader__.load({
       'preset.ember.tag': 'Carbon armor · Amber heat',
       'preset.synth': 'Synth Protocol',
       'preset.synth.tag': 'Obsidian · Electric violet neon',
+      'preset.rheinmetall': 'Rheinmetall',
+      'preset.rheinmetall.tag': 'Gray-white armor · Dark-gold inlays',
+      'preset.future': 'Future Mecha',
+      'preset.future.tag': 'Bright-white armor · Azure kinetics',
       'preset.off': 'Stock Appearance',
       'preset.off.tag': 'Remove skin · Restore stock theme',
       'settings.title': 'Mecha Theme · Paint Presets',
-      'settings.description': 'Load a futuristic mecha finish: cold metal plating, neon edges, tactical grid and HUD overlays. Changes apply instantly and are remembered.',
-      'settings.badge': 'PRESET ENGINE · 3 UNITS',
+      'settings.description': 'Load a futuristic mecha finish: metal plating, tactical grid, flowing perimeter light and a breathing beacon. Each preset has its own palette and motion cadence; changes apply instantly and are remembered.',
+      'settings.badge': 'PRESET ENGINE · 5 UNITS',
       'settings.select': 'Apply preset',
       'settings.status.ready': 'Preset synced',
       'settings.status.syncing': 'Saving preset…',
@@ -307,7 +349,7 @@ window.__ModuleLoader__.load({
     }
 
     function themeDefinition(p) {
-      return { id: p.themeId, colorScheme: 'dark', tokens: buildTokens(p) };
+      return { id: p.themeId, colorScheme: p.scheme || 'dark', tokens: buildTokens(p) };
     }
 
     const CSS = `
@@ -315,6 +357,21 @@ html[data-mecha-theme] {
   --mecha-accent: 53 242 255;
   --mecha-accent-2: 120 167 255;
   --mecha-hot: 255 79 163;
+  --mecha-selection-fg: #ffffff;
+  --mecha-flow-speed: 42s;
+  --mecha-line-width: 2px;
+  --mecha-breathe-speed: 3.2s;
+  --mecha-sweep-duration: 11s;
+  --mecha-grid-alpha: 0.055;
+  --mecha-grid-glow: 0.14;
+  --mecha-grid-glow2: 0.10;
+  --mecha-scan-rgb: 255 255 255;
+  --mecha-scan-alpha: 0.01;
+  --mecha-scan-mode: screen;
+  --mecha-sweep-soft: 0.045;
+  --mecha-sweep-core: 0.11;
+  --mecha-sweep-mode: screen;
+  --mecha-frame-opacity: 0.94;
 }
 html[data-mecha-theme="cryo"] {
   --mecha-accent: 53 242 255;
@@ -331,9 +388,47 @@ html[data-mecha-theme="synth"] {
   --mecha-accent-2: 124 140 255;
   --mecha-hot: 255 95 200;
 }
+html[data-mecha-theme="rheinmetall"] {
+  --mecha-accent: 170 128 46;
+  --mecha-accent-2: 101 113 127;
+  --mecha-hot: 166 67 58;
+  --mecha-selection-fg: #16202a;
+  --mecha-flow-speed: 60s;
+  --mecha-breathe-speed: 4.4s;
+  --mecha-sweep-duration: 14s;
+  --mecha-grid-alpha: 0.055;
+  --mecha-grid-glow: 0.12;
+  --mecha-grid-glow2: 0.08;
+  --mecha-scan-rgb: 40 52 66;
+  --mecha-scan-alpha: 0.03;
+  --mecha-scan-mode: multiply;
+  --mecha-sweep-soft: 0.025;
+  --mecha-sweep-core: 0.065;
+  --mecha-sweep-mode: multiply;
+}
+html[data-mecha-theme="future"] {
+  --mecha-accent: 16 126 255;
+  --mecha-accent-2: 0 190 255;
+  --mecha-hot: 232 62 140;
+  --mecha-selection-fg: #071a33;
+  --mecha-flow-speed: 16s;
+  --mecha-line-width: 3px;
+  --mecha-breathe-speed: 1.8s;
+  --mecha-sweep-duration: 4.8s;
+  --mecha-grid-alpha: 0.09;
+  --mecha-grid-glow: 0.2;
+  --mecha-grid-glow2: 0.14;
+  --mecha-scan-rgb: 0 110 220;
+  --mecha-scan-alpha: 0.028;
+  --mecha-scan-mode: multiply;
+  --mecha-sweep-soft: 0.045;
+  --mecha-sweep-core: 0.13;
+  --mecha-sweep-mode: normal;
+  --mecha-frame-opacity: 1;
+}
 html[data-mecha-theme] ::selection {
   background: rgb(var(--mecha-accent) / 0.34);
-  color: #ffffff;
+  color: var(--mecha-selection-fg);
 }
 html[data-mecha-theme] ::-webkit-scrollbar-thumb {
   background-color: rgb(var(--mecha-accent) / 0.28);
@@ -352,15 +447,16 @@ html[data-mecha-theme] :where([role="dialog"], [role="menu"], [role="listbox"]) 
   overflow: hidden;
   pointer-events: none;
   border-radius: inherit;
+  contain: layout paint style;
 }
 .mecha-fx__grid {
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(rgb(var(--mecha-accent) / 0.055) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(var(--mecha-accent) / 0.055) 1px, transparent 1px),
-    radial-gradient(ellipse at 78% 8%, rgb(var(--mecha-accent) / 0.14), transparent 46%),
-    radial-gradient(ellipse at 15% 95%, rgb(var(--mecha-accent-2) / 0.1), transparent 44%);
+    linear-gradient(rgb(var(--mecha-accent) / var(--mecha-grid-alpha)) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(var(--mecha-accent) / var(--mecha-grid-alpha)) 1px, transparent 1px),
+    radial-gradient(ellipse at 78% 8%, rgb(var(--mecha-accent) / var(--mecha-grid-glow)), transparent 46%),
+    radial-gradient(ellipse at 15% 95%, rgb(var(--mecha-accent-2) / var(--mecha-grid-glow2)), transparent 44%);
   background-size: 52px 52px, 52px 52px, 100% 100%, 100% 100%;
   -webkit-mask-image: linear-gradient(to bottom, rgb(0 0 0 / 0.9), rgb(0 0 0 / 0.32));
   mask-image: linear-gradient(to bottom, rgb(0 0 0 / 0.9), rgb(0 0 0 / 0.32));
@@ -368,19 +464,8 @@ html[data-mecha-theme] :where([role="dialog"], [role="menu"], [role="listbox"]) 
 .mecha-fx__scan {
   position: absolute;
   inset: 0;
-  opacity: 0.35;
-  background: repeating-linear-gradient(to bottom, rgb(255 255 255 / 0.022) 0px, rgb(255 255 255 / 0.022) 1px, transparent 1px, transparent 4px);
-  mix-blend-mode: screen;
-}
-.mecha-fx__sweep {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: -20%;
-  height: 170px;
-  background: linear-gradient(to bottom, transparent 0%, rgb(var(--mecha-accent) / 0.045) 42%, rgb(var(--mecha-accent) / 0.11) 50%, rgb(var(--mecha-accent) / 0.045) 58%, transparent 100%);
-  mix-blend-mode: screen;
-  animation: mecha-sweep 11s linear infinite;
+  background: repeating-linear-gradient(to bottom, rgb(var(--mecha-scan-rgb) / var(--mecha-scan-alpha)) 0px, rgb(var(--mecha-scan-rgb) / var(--mecha-scan-alpha)) 1px, transparent 1px, transparent 4px);
+  mix-blend-mode: normal;
 }
 .mecha-topline {
   position: absolute;
@@ -388,7 +473,7 @@ html[data-mecha-theme] :where([role="dialog"], [role="menu"], [role="listbox"]) 
   left: 0;
   right: 0;
   height: 2px;
-  opacity: 0.85;
+  opacity: 0.42;
   background: linear-gradient(90deg, transparent 0%, rgb(var(--mecha-accent) / 0.95) 12%, rgb(var(--mecha-accent-2) / 0.8) 32%, transparent 48%, transparent 100%);
 }
 .mecha-corner {
@@ -422,9 +507,129 @@ html[data-mecha-theme] :where([role="dialog"], [role="menu"], [role="listbox"]) 
   border-bottom: 2px solid rgb(var(--mecha-accent) / 0.8);
   border-right: 2px solid rgb(var(--mecha-accent) / 0.8);
 }
-@keyframes mecha-sweep {
-  from { transform: translateY(0); }
-  to { transform: translateY(140vh); }
+.mecha-corner { will-change: opacity; animation: mecha-corner-breathe var(--mecha-breathe-speed) ease-in-out infinite; }
+
+.mecha-frame {
+  position: fixed;
+  inset: 4px;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+  border-radius: 12px;
+  opacity: var(--mecha-frame-opacity);
+  filter: drop-shadow(0 0 5px rgb(var(--mecha-accent) / 0.42));
+}
+.mecha-frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 18px rgb(var(--mecha-accent) / 0.16),
+    inset 0 0 42px rgb(var(--mecha-accent) / 0.06);
+  animation: mecha-frame-breathe var(--mecha-breathe-speed) ease-in-out infinite;
+}
+html[data-mecha-theme="future"] .mecha-frame::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px solid rgb(var(--mecha-accent-2) / 0.32);
+  border-radius: 8px;
+  box-shadow: inset 0 0 16px rgb(var(--mecha-accent) / 0.12);
+  animation: mecha-frame-breathe calc(var(--mecha-breathe-speed) * 0.8) ease-in-out infinite;
+}
+.mecha-frame__edge {
+  position: absolute;
+  display: block;
+  overflow: hidden;
+  opacity: 0.94;
+  contain: layout paint style;
+}
+.mecha-frame__edge--top,
+.mecha-frame__edge--bottom {
+  left: 0;
+  right: 0;
+  height: var(--mecha-line-width);
+}
+.mecha-frame__edge--left,
+.mecha-frame__edge--right {
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  opacity: 0.32;
+  background: linear-gradient(180deg, transparent 0%, rgb(var(--mecha-accent) / 0.45) 14%, rgb(var(--mecha-accent) / 0.45) 86%, transparent 100%);
+}
+.mecha-frame__edge--top::before,
+.mecha-frame__edge--bottom::before {
+  content: "";
+  position: absolute;
+  display: block;
+  top: 0;
+  left: 0;
+  width: 500px;
+  height: 100%;
+  background-image: linear-gradient(90deg, transparent 0px, rgb(var(--mecha-accent) / 0.05) 18px, rgb(var(--mecha-accent) / 0.28) 120px, rgb(var(--mecha-accent) / 0.85) 220px, rgb(var(--mecha-accent) / 0.98) 280px, rgb(var(--mecha-accent-2) / 0.94) 340px, rgb(var(--mecha-accent) / 0.62) 396px, rgb(var(--mecha-accent) / 0.18) 452px, transparent 500px);
+  background-repeat: no-repeat;
+  will-change: transform;
+  transform: translate3d(-500px, 0, 0);
+  animation: mecha-flow-x var(--mecha-flow-speed) linear infinite;
+}
+.mecha-frame__edge--top { top: 0; }
+.mecha-frame__edge--bottom { bottom: 0; }
+.mecha-frame__edge--right { right: 0; }
+.mecha-frame__edge--left { left: 0; }
+.mecha-frame__breathe {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: calc(var(--mecha-line-width) + 2px);
+  height: 66px;
+  border-radius: 999px 0 0 999px;
+  transform: translateY(-50%);
+  background: linear-gradient(180deg, transparent 0%, rgb(var(--mecha-accent) / 0.95) 28%, rgb(var(--mecha-accent-2) / 0.95) 72%, transparent 100%);
+  box-shadow: 0 0 8px rgb(var(--mecha-accent) / 0.8), 0 0 22px rgb(var(--mecha-accent) / 0.5);
+  animation: mecha-breathe var(--mecha-breathe-speed) ease-in-out infinite;
+}
+.mecha-frame__breathe::after {
+  content: "";
+  position: absolute;
+  right: 1px;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border: 1px solid rgb(255 255 255 / 0.7);
+  border-radius: 1px;
+  background: rgb(var(--mecha-accent-2));
+  box-shadow: 0 0 8px rgb(var(--mecha-accent-2)), 0 0 18px rgb(var(--mecha-accent) / 0.8);
+  transform: translateY(-50%) rotate(45deg);
+  animation: mecha-breathe-core var(--mecha-breathe-speed) ease-in-out infinite;
+}
+@keyframes mecha-flow-x {
+  from { transform: translate3d(-500px, 0, 0); }
+  to { transform: translate3d(100vw, 0, 0); }
+}
+@keyframes mecha-frame-breathe {
+  0%, 100% { opacity: 0.38; }
+  50% { opacity: 1; }
+}
+@keyframes mecha-breathe {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 1; }
+}
+@keyframes mecha-breathe-core {
+  0%, 100% { opacity: 0.35; transform: translateY(-50%) rotate(45deg) scale(0.72); }
+  50% { opacity: 1; transform: translateY(-50%) rotate(45deg) scale(1.2); }
+}
+@keyframes mecha-corner-breathe {
+  0%, 100% { opacity: 0.42; }
+  50% { opacity: 1; }
+}
+@keyframes mecha-hud-mark {
+  0%, 100% { opacity: 0.68; filter: drop-shadow(0 0 2px rgb(var(--hud-accent) / 0.3)); }
+  50% { opacity: 1; filter: drop-shadow(0 0 8px rgb(var(--hud-accent) / 0.8)); }
+}
+html[data-mecha-theme] .mecha-trigger__mark {
+  animation: mecha-hud-mark var(--mecha-breathe-speed) ease-in-out infinite;
 }
 
 .mecha-dock {
@@ -521,7 +726,7 @@ html[data-mecha-theme] :where([role="dialog"], [role="menu"], [role="listbox"]) 
   position: relative;
   width: 254px;
   padding: 14px 14px 12px;
-  color: rgb(226 238 248);
+  color: var(--hud-text, #e2eef8);
   border: 1px solid rgb(var(--hud-accent) / 0.4);
   background: linear-gradient(155deg, rgb(var(--hud-bg2) / 0.97), rgb(var(--hud-bg) / 0.98));
   -webkit-backdrop-filter: blur(22px) saturate(1.35);
@@ -563,7 +768,7 @@ html[data-mecha-theme] :where([role="dialog"], [role="menu"], [role="listbox"]) 
   color: rgb(var(--hud-accent) / 0.8);
 }
 .mecha-panel__title {
-  color: #f1f7ff;
+  color: var(--hud-strong, #f1f7ff);
   font-size: 14px;
   line-height: 1.25;
   font-weight: 600;
@@ -609,12 +814,12 @@ html[data-mecha-theme] :where([role="dialog"], [role="menu"], [role="listbox"]) 
   padding: 11px 10px 9px;
   overflow: hidden;
   text-align: left;
-  color: rgb(228 238 250);
+  color: var(--hud-text, #e4eefa);
   cursor: pointer;
   outline: none;
   font-family: inherit;
-  border: 1px solid rgb(255 255 255 / 0.1);
-  background: rgb(8 14 22 / 0.62);
+  border: 1px solid color-mix(in srgb, var(--hud-text, #e4eefa) 16%, transparent);
+  background: rgb(var(--hud-tile-bg, 8 14 22) / 0.62);
   clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px);
   transition: border-color 0.16s ease, background 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
 }
@@ -632,11 +837,11 @@ html[data-mecha-theme] :where([role="dialog"], [role="menu"], [role="listbox"]) 
 .mecha-tile:hover:not(:disabled) {
   transform: translateY(-1px);
   border-color: rgb(var(--tile-accent) / 0.65);
-  background: rgb(var(--tile-accent) / 0.08);
+  background: rgb(var(--tile-accent) / 0.12);
 }
 .mecha-tile[data-selected="true"] {
   border-color: rgb(var(--tile-accent) / 0.9);
-  background: linear-gradient(145deg, rgb(var(--tile-accent) / 0.18), rgb(8 14 22 / 0.65));
+  background: linear-gradient(145deg, rgb(var(--tile-accent) / 0.20), rgb(var(--hud-tile-bg, 8 14 22) / 0.72));
   box-shadow: inset 0 0 22px rgb(var(--tile-accent) / 0.08);
 }
 .mecha-tile:focus-visible { outline: 2px solid rgb(var(--tile-accent) / 0.9); outline-offset: 2px; }
@@ -649,7 +854,7 @@ html[data-mecha-theme] :where([role="dialog"], [role="menu"], [role="listbox"]) 
   color: rgb(var(--tile-accent) / 0.92);
 }
 .mecha-tile__name {
-  color: #f1f7ff;
+  color: var(--hud-strong, #f1f7ff);
   font-size: 12.5px;
   line-height: 1.3;
   font-weight: 500;
@@ -690,7 +895,7 @@ html[data-mecha-theme] :where([role="dialog"], [role="menu"], [role="listbox"]) 
   font-size: 9px;
   line-height: 1.3;
   letter-spacing: 0.06em;
-  color: #8298ad;
+  color: var(--hud-muted, #8298ad);
 }
 .mecha-panel__status { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
 .mecha-panel__status i {
@@ -706,8 +911,8 @@ html[data-mecha-theme] :where([role="dialog"], [role="menu"], [role="listbox"]) 
 .mecha-panel__status[data-state="unavailable"] i { background: #ffc16e; box-shadow: 0 0 6px rgb(255 193 110 / 0.6); }
 .mecha-panel__status[data-state="syncing"] i,
 .mecha-panel__status[data-state="loading"] i { background: rgb(var(--hud-accent)); box-shadow: 0 0 6px rgb(var(--hud-accent) / 0.7); animation: mecha-pulse 1.2s ease-in-out infinite; }
-.mecha-panel__current { white-space: nowrap; color: #8298ad; }
-.mecha-panel__current b { font-weight: 500; letter-spacing: 0.1em; color: #eaf5ff; }
+.mecha-panel__current { white-space: nowrap; color: var(--hud-muted, #8298ad); }
+.mecha-panel__current b { font-weight: 500; letter-spacing: 0.1em; color: var(--hud-strong, #eaf5ff); }
 
 .mecha-settings {
   position: relative;
@@ -820,7 +1025,7 @@ html[data-mecha-theme] :where([role="dialog"], [role="menu"], [role="listbox"]) 
 }
 .mecha-settings__grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
 }
 @media (max-width: 900px) {
@@ -1017,19 +1222,18 @@ html[data-mecha-theme] :where([role="dialog"], [role="menu"], [role="listbox"]) 
 .mecha-settings__status[data-state="loading"] i { background: rgb(var(--ui-accent)); box-shadow: 0 0 6px rgb(var(--ui-accent) / 0.7); animation: mecha-pulse 1.2s ease-in-out infinite; }
 .mecha-settings__code { white-space: nowrap; color: rgb(var(--ui-accent) / 0.72); }
 
-@media (prefers-reduced-motion: reduce) {
-  .mecha-fx__sweep,
-  .mecha-panel__dot,
-  .mecha-panel__status i,
-  .mecha-settings__status i {
-    animation: none !important;
-  }
-  .mecha-panel { animation: none; }
-  .mecha-trigger::before { display: none; }
-  .mecha-trigger,
-  .mecha-tile,
-  .mecha-card { transition: none; }
+/* Cross-fade finish switches without snapping every surface at once. */
+::view-transition-old(root),
+::view-transition-new(root) { mix-blend-mode: normal !important; }
+::view-transition-old(root) { opacity: 1 !important; animation: none !important; }
+::view-transition-new(root) {
+  animation: mecha-switch-in 260ms cubic-bezier(0.22, 0.61, 0.36, 1) both !important;
 }
+@keyframes mecha-switch-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
 `;
 
     function MechaMark({ size = 18 }) {
@@ -1054,22 +1258,64 @@ html[data-mecha-theme] :where([role="dialog"], [role="menu"], [role="listbox"]) 
       return PRESET_BY_KEY[value] ? value : null;
     }
 
-    function usePresetWriter(form, snapshot, presetValue) {
+    function usePresetWriter(form, snapshot, presetValue, bridge) {
       const [busy, setBusy] = useState(false);
+      const [pendingValue, setPendingValue] = useState(null);
       const [failed, setFailed] = useState(false);
+      const desiredRef = useRef(null);
+      const busyRef = useRef(false);
+      const persistedValue = readPreset(snapshot);
       useEffect(() => {
         if (snapshot && snapshot.status === 'ready') setFailed(false);
       }, [snapshot && snapshot.revision, snapshot && snapshot.status]);
+      useEffect(() => {
+        if (pendingValue && persistedValue === pendingValue) setPendingValue(null);
+      }, [pendingValue, persistedValue]);
+      const displayValue = pendingValue || presetValue;
       const choose = useCallback((value) => {
-        if (busy || value === presetValue) return;
+        if (value === (desiredRef.current || displayValue)) return;
         if (!snapshot || snapshot.status !== 'ready' || !snapshot.writable) return;
+        desiredRef.current = value;
         setFailed(false);
-        setBusy(true);
-        Promise.resolve(form.set('preset', value))
-          .then((accepted) => { if (!accepted) setFailed(true); }, () => setFailed(true))
-          .finally(() => setBusy(false));
-      }, [busy, presetValue, snapshot, form]);
-      return { busy, failed, choose };
+        setPendingValue(value);
+        // Paint the new finish immediately; persistence catches up in the background.
+        if (bridge && typeof bridge.preview === 'function') {
+          try { bridge.preview(value); } catch (_) { /* visual preview must never block saving */ }
+        }
+        // If another write is already in flight, remember only the latest click;
+        // this loop persists it as soon as the previous save settles.
+        if (busyRef.current) return;
+        const run = (target) => {
+          busyRef.current = true;
+          setBusy(true);
+          Promise.resolve(form.set('preset', target)).then((accepted) => {
+            const next = desiredRef.current;
+            if (next && next !== target) { run(next); return; }
+            busyRef.current = false;
+            setBusy(false);
+            if (accepted) {
+              desiredRef.current = null;
+              if (readPreset(form.getSnapshot()) === target) setPendingValue(null);
+              return;
+            }
+            desiredRef.current = null;
+            setFailed(true);
+            setPendingValue(null);
+            if (bridge && typeof bridge.revert === 'function') bridge.revert(target);
+          }, () => {
+            const next = desiredRef.current;
+            if (next && next !== target) { run(next); return; }
+            busyRef.current = false;
+            setBusy(false);
+            desiredRef.current = null;
+            setFailed(true);
+            setPendingValue(null);
+            if (bridge && typeof bridge.revert === 'function') bridge.revert(target);
+          });
+        };
+        run(value);
+      }, [displayValue, snapshot, form, bridge]);
+      return { busy, failed, choose, displayValue };
     }
 
     function statusTone(snapshot, busy, failed) {
@@ -1088,19 +1334,23 @@ html[data-mecha-theme] :where([role="dialog"], [role="menu"], [role="listbox"]) 
         '--hud-accent2': p.accent2Rgb,
         '--hud-bg': p.bgRgb,
         '--hud-bg2': p.bg2Rgb,
+        '--hud-text': p.text,
+        '--hud-strong': p.text,
+        '--hud-muted': p.text3,
+        '--hud-tile-bg': p.scheme === 'light' ? p.bg2Rgb : p.bgRgb,
       };
     }
 
-    function MechaOverlay({ form, t }) {
+    function MechaOverlay({ form, t, bridge }) {
       const snapshot = useForm(form);
       const presetValue = readPreset(snapshot);
-      const activeDef = presetValue && presetValue !== 'off' ? PRESET_BY_KEY[presetValue] : null;
       const ready = snapshot && snapshot.status === 'ready';
-      const { busy, failed, choose } = usePresetWriter(form, snapshot, presetValue);
+      const { busy, failed, choose, displayValue } = usePresetWriter(form, snapshot, presetValue, bridge);
+      const activeDef = displayValue && displayValue !== 'off' ? PRESET_BY_KEY[displayValue] : null;
       const [open, setOpen] = useState(false);
       const rootRef = useRef(null);
       const tone = statusTone(snapshot, busy, failed);
-      const disabled = !ready || !snapshot.writable || busy;
+      const disabled = !ready || !snapshot.writable;
 
       useEffect(() => {
         if (!open) return undefined;
@@ -1116,11 +1366,11 @@ html[data-mecha-theme] :where([role="dialog"], [role="menu"], [role="listbox"]) 
         };
       }, [open]);
 
-      const activeCode = activeDef ? activeDef.code : (ready && presetValue === 'off' ? 'OFF' : '···');
+      const activeCode = activeDef ? activeDef.code : (ready && displayValue === 'off' ? 'OFF' : '···');
       const triggerLabel = `${t('dock.toggle')}${activeDef ? ' · ' + activeDef.code : ''}`;
 
       const tiles = PRESET_LIST.map((def) => {
-        const selected = ready && presetValue === def.value;
+        const selected = ready && displayValue === def.value;
         return h('button', {
           key: def.value, type: 'button', className: 'mecha-tile',
           'data-selected': selected ? 'true' : 'false', 'aria-pressed': selected,
@@ -1172,7 +1422,6 @@ html[data-mecha-theme] :where([role="dialog"], [role="menu"], [role="listbox"]) 
       return h('div', { className: 'mecha-fx', 'aria-hidden': true },
         h('div', { className: 'mecha-fx__grid' }),
         h('div', { className: 'mecha-fx__scan' }),
-        h('div', { className: 'mecha-fx__sweep' }),
         h('div', { className: 'mecha-topline' }),
         h('span', { className: 'mecha-corner mecha-corner--tl' }),
         h('span', { className: 'mecha-corner mecha-corner--tr' }),
@@ -1180,24 +1429,33 @@ html[data-mecha-theme] :where([role="dialog"], [role="menu"], [role="listbox"]) 
         h('span', { className: 'mecha-corner mecha-corner--br' }));
     }
 
-    function MechaDock(props) {
-      return h(React.Fragment, null, h(MechaFx), h(MechaOverlay, props));
+    function MechaFrame() {
+      return h('div', { className: 'mecha-frame', 'aria-hidden': true },
+        h('span', { className: 'mecha-frame__edge mecha-frame__edge--top' }),
+        h('span', { className: 'mecha-frame__edge mecha-frame__edge--right' }),
+        h('span', { className: 'mecha-frame__edge mecha-frame__edge--bottom' }),
+        h('span', { className: 'mecha-frame__edge mecha-frame__edge--left' }),
+        h('span', { className: 'mecha-frame__breathe' }));
     }
 
-    function MechaSettingsRow({ form, t }) {
+    function MechaDock(props) {
+      return h(React.Fragment, null, h(MechaFx), h(MechaFrame), h(MechaOverlay, props));
+    }
+
+    function MechaSettingsRow({ form, t, bridge }) {
       const snapshot = useForm(form);
       const presetValue = readPreset(snapshot);
-      const activeDef = presetValue && presetValue !== 'off' ? PRESET_BY_KEY[presetValue] : null;
       const ready = snapshot && snapshot.status === 'ready';
-      const { busy, failed, choose } = usePresetWriter(form, snapshot, presetValue);
+      const { busy, failed, choose, displayValue } = usePresetWriter(form, snapshot, presetValue, bridge);
+      const activeDef = displayValue && displayValue !== 'off' ? PRESET_BY_KEY[displayValue] : null;
       const tone = statusTone(snapshot, busy, failed);
-      const disabled = !ready || !snapshot.writable || busy;
+      const disabled = !ready || !snapshot.writable;
       const uiDef = activeDef || NEUTRAL;
-      const activeCode = activeDef ? activeDef.code : (ready && presetValue === 'off' ? 'STOCK' : '—');
+      const activeCode = activeDef ? activeDef.code : (ready && displayValue === 'off' ? 'STOCK' : '—');
       const style = { '--ui-accent': uiDef.accentRgb, '--ui-accent2': uiDef.accent2Rgb };
 
       const cards = PRESET_LIST.map((def) => {
-        const selected = ready && presetValue === def.value;
+        const selected = ready && displayValue === def.value;
         const cardStyle = {
           '--card-accent': def.accentRgb,
           '--card-accent2': def.accent2Rgb,
@@ -1226,7 +1484,7 @@ html[data-mecha-theme] :where([role="dialog"], [role="menu"], [role="listbox"]) 
 
       return h('section', {
         className: 'mecha-settings', style, 'aria-label': t('settings.title'),
-        'data-preset': presetValue || 'unknown',
+        'data-preset': displayValue || 'unknown',
       },
       h('div', { className: 'mecha-settings__head' },
         h('div', { className: 'mecha-settings__lead' },
@@ -1279,14 +1537,19 @@ html[data-mecha-theme] :where([role="dialog"], [role="menu"], [role="listbox"]) 
 
       const form = ctx.configForms.get(NAMESPACE);
       let configPreset = null;
+      let visualPreset = null;
+      let previewTarget = null;
       let ready = false;
       let applying = false;
       let disposed = false;
+      let activeTransition = null;
+      const canTransition = () => typeof document.startViewTransition === 'function';
 
       const clearSkin = () => { delete root.dataset.mechaTheme; };
 
-      const applyPreset = (preset) => {
+      const commitPreset = (preset) => {
         if (!PRESET_BY_KEY[preset]) preset = 'cryo';
+        visualPreset = preset;
         applying = true;
         try {
           if (preset === 'off') {
@@ -1305,6 +1568,40 @@ html[data-mecha-theme] :where([role="dialog"], [role="menu"], [role="listbox"]) 
         }
       };
 
+      const applyPreset = (preset, animate) => {
+        if (!PRESET_BY_KEY[preset]) preset = 'cryo';
+        if (animate && canTransition()) {
+          try {
+            const transition = document.startViewTransition(() => commitPreset(preset));
+            activeTransition = transition;
+            const release = () => { if (activeTransition === transition) activeTransition = null; };
+            if (transition.finished && typeof transition.finished.then === 'function') {
+              transition.finished.then(release, release);
+            } else {
+              release();
+            }
+            return;
+          } catch (error) {
+            console.warn('[mecha-theme] view transition unavailable', error);
+          }
+        }
+        commitPreset(preset);
+      };
+
+      const bridge = {
+        preview: (value) => {
+          if (disposed || !PRESET_BY_KEY[value]) return;
+          previewTarget = value;
+          if (visualPreset !== value) applyPreset(value, true);
+        },
+        revert: (value) => {
+          if (disposed || (value && previewTarget !== value)) return;
+          previewTarget = null;
+          const target = configPreset || 'off';
+          if (visualPreset !== target) applyPreset(target, true);
+        },
+      };
+
       const onThemeChange = () => {
         if (applying || disposed) return;
         const preference = theme.getTheme().preference;
@@ -1312,25 +1609,34 @@ html[data-mecha-theme] :where([role="dialog"], [role="menu"], [role="listbox"]) 
         // any settings namespace changes, DSH's shared settings mirror causes
         // ThemeRuntime to re-adopt that built-in preference. While our durable
         // preset is active, re-assert it without writing to the host again.
-        if (configPreset && configPreset !== 'off') {
-          const wanted = 'mecha-' + configPreset;
+        const desired = previewTarget || configPreset;
+        if (desired && desired !== 'off') {
+          const wanted = 'mecha-' + desired;
           if (preference !== wanted) {
             if (!preference.startsWith('mecha-')) rememberBuiltin(preference);
             applying = true;
             try {
-              root.dataset.mechaTheme = configPreset;
+              root.dataset.mechaTheme = desired;
               theme.setTheme(wanted);
+              visualPreset = desired;
             } catch (error) {
               console.warn('[mecha-theme] unable to re-assert preset', wanted, error);
             } finally {
               applying = false;
             }
           } else {
-            root.dataset.mechaTheme = configPreset;
+            root.dataset.mechaTheme = desired;
+            visualPreset = desired;
           }
           return;
         }
         clearSkin();
+        visualPreset = desired === 'off' ? 'off' : null;
+        if (desired === 'off' && preference.startsWith('mecha-')) {
+          applying = true;
+          try { theme.setTheme(savedBuiltin() || 'system'); } finally { applying = false; }
+          return;
+        }
         if (!preference.startsWith('mecha-')) rememberBuiltin(preference);
       };
 
@@ -1339,16 +1645,21 @@ html[data-mecha-theme] :where([role="dialog"], [role="menu"], [role="listbox"]) 
         if (!snapshot || snapshot.status !== 'ready' || !snapshot.value) return;
         ready = true;
         const preset = PRESET_BY_KEY[snapshot.value.preset] ? snapshot.value.preset : 'cryo';
-        if (preset === configPreset) return;
-        configPreset = preset;
-        if (preset === 'off') {
-          clearSkin();
-          if (theme.getTheme().preference.startsWith('mecha-')) applyPreset('off');
-        } else if (theme.getTheme().preference !== 'mecha-' + preset) {
-          applyPreset(preset);
-        } else {
-          root.dataset.mechaTheme = preset;
+        if (preset === configPreset) {
+          if (!previewTarget && visualPreset !== preset) applyPreset(preset, true);
+          return;
         }
+        configPreset = preset;
+        if (previewTarget) {
+          // A save is in flight: wait for the durable value the preview asked
+          // for instead of snapping back to an older intermediate snapshot.
+          if (preset === previewTarget) {
+            previewTarget = null;
+            if (visualPreset !== preset) commitPreset(preset);
+          }
+          return;
+        }
+        if (visualPreset !== preset) applyPreset(preset, true);
       };
 
       const offTheme = ctx.on('theme/change', onThemeChange);
@@ -1357,9 +1668,15 @@ html[data-mecha-theme] :where([role="dialog"], [role="menu"], [role="listbox"]) 
 
       ctx.effect(() => () => {
         disposed = true;
+        previewTarget = null;
+        if (activeTransition && typeof activeTransition.skipTransition === 'function') {
+          try { activeTransition.skipTransition(); } catch (_) { /* already finished */ }
+        }
+        activeTransition = null;
         if (typeof offForm === 'function') offForm();
         if (typeof offTheme === 'function') offTheme();
         clearSkin();
+        visualPreset = null;
         if (theme.getTheme().preference.startsWith('mecha-')) {
           theme.setTheme(savedBuiltin() || 'system');
         }
@@ -1371,11 +1688,11 @@ html[data-mecha-theme] :where([role="dialog"], [role="menu"], [role="listbox"]) 
       ctx.effect(() => ctx.configForms.whileServed([NAMESPACE], () => {
         const offDock = ctx.slots.inject('shell.overlay', () => ctx.slots.register({
           name: 'shell.overlay', id: 'mecha-theme.dock', order: 60, locale: NAMESPACE,
-          inject: () => ({ form }),
+          inject: () => ({ form, bridge }),
         }, MechaDock));
         const offRow = ctx.slots.inject('settings.general.group.display.item', () => ctx.slots.register({
           name: 'settings.general.group.display.item', id: 'mecha-theme.settings', order: 12, locale: NAMESPACE,
-          inject: () => ({ form }),
+          inject: () => ({ form, bridge }),
         }, MechaSettingsRow));
         return () => {
           if (typeof offDock === 'function') offDock();

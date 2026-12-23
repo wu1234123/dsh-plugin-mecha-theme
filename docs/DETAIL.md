@@ -1,16 +1,17 @@
 # 机甲主题预设 · MECHA SKIN
 
-为 DeepSeek Harness 桌面 Web 界面提供五套未来机械风涂装（三套深色 + 两套浅色），以及随时可退出的原厂外观。
+为 DeepSeek Harness 桌面 Web 界面提供六套主题涂装（四套深色 + 两套浅色），以及随时可退出的原厂外观。
 
 ## 预设
 
 | 代码 | 名称 | 气质 |
 | --- | --- | --- |
 | `CRYO` | 极寒协议 | 枪灰金属、冰蓝神经回路与青色 HUD |
-| `EMBER` | 熔金协议 | 碳黑装甲、琥珀热能与橙色高光 |
-| `SYNTH` | 幻紫协议 | 黑曜石基底、洋红与电紫霓虹 |
-| `RHEINMETALL` | 莱茵金属 | 灰白金属装甲、暗金嵌线与克制的工业高光 |
-| `FUTURE` | 未来机甲 | 亮白外甲、苍蓝动力与高速动态光效 |
+| `EMBER` | 熔金协议 | 碳黑装甲、琥珀热能与橙色高光；平面金属蜂巢壁纸与沿接缝流动的熔岩流光 |
+| `SYNTH` | 幻紫协议 | 黑曜石基底、洋红与电紫霓虹；左下 → 中部水平直道 → 右上的四路平行电路壁纸与同步紫色流光 |
+| `RHEINMETALL` | 莱茵金属 | 灰白金属装甲、暗金嵌线与克制的工业高光；正中心巨型立体陀螺环动态背景（多层壳层转动 + 同心旋流轨道 + 外壳环绕光轨）与右侧雷达扫描呼吸灯（缩小 50%） |
+| `FUTURE` | 未来机甲 | 亮白外甲、苍蓝动力、高速动态光效；浅色轨道神盾动态背景与全息矢量光翼呼吸灯 |
+| `OCEAN` | 海洋主义 | 全蓝深海光谱（钴蓝 / 靛蓝 / 冰蓝）、深渊潮汐动态背景（发光潮汐波、浮游光点、水母、蝠鲼、海扇与海草）与右侧潮汐水母呼吸灯 |
 | `OFF` | 原厂外观 | 解除涂装，恢复进入机甲模式前的原厂主题 |
 
 ## 动态效果
@@ -18,9 +19,105 @@
 - **上下对称双光带**：全部皮肤只保留 **2 条约 500px 的渐隐长光带——一条沿顶部边线、一条沿底部边线**。两条光带共用同一组 keyframes、时长与方向，任一时刻的水平位置完全一致，始终关于画面水平中线上下镜像对称；两条光带同步从左侧进入、横穿画面后从右侧退出并循环。左右两侧改为 1px 静态细边线，不再有垂直流动的线条。顶部 / 底部动画周期为默认 42s、RHEINMETALL 60s、FUTURE 16s，仍保持原有的像素线速度；光带由 GPU 合成层做 `translate3d` 位移（`-500px → 100vw`），只改动合成层而不逐帧重绘背景位置。
 - **呼吸边角与光晕**：四角 HUD 标记与边框内侧的柔和内发光以呼吸节奏明暗变化。
 - **呼吸信标灯**：右侧边框中部有一枚与主题同色的信标灯与菱形灯芯，亮度与大小周期性呼吸。
-- **皮肤级节奏差异**：CRYO / EMBER / SYNTH 为中等节奏；RHEINMETALL 刻意放慢流光与呼吸并收敛对比度；FUTURE 使用更快流光、更亮的蓝 / 青双色线与更强的呼吸灯，并保留内层第二道能量边框。
+- **CRYO 专属 · 动态结冰呼吸灯**：仅 `html[data-mecha-theme="cryo"]` 时，在右侧中部**原有菱形呼吸灯**外叠加 `.mecha-cryo-breath-frost` 动态霜晶层与 `.mecha-cryo-breath-mist` 呼吸白雾层；**不常驻冰晶外壳、装饰环或雪花贴片**，不改动原有灯体与灯芯的 DOM 结构、颜色及 CSS 规则。所有动画与灯芯相位锁定（0% 最暗、50% 最亮）；霜晶层复用 `--mecha-breathe-speed`，白雾层使用独立计时 `--mecha-mist-speed`（默认继承 `--mecha-breathe-speed`，CRYO 当前为 5.333s，以保持每次呼吸的相位同步）：
+  - **变暗结冰（50% → 100%）**：`.mecha-cryo-frost__growth` 从 `scale(0.72) / opacity 0` 缓缓展开到 `scale(1) / opacity 0.95`，只包含开放、非对称的贴灯缘薄冰片、冰亮边与少量晶面；`.mecha-cryo-frost__bloom` 更晚（约 72% → 100%）以 `scale(0.62 → 1) / opacity 0 → 1` 让细小冰棱、霜花与霜点从灯边冒出来。范围仅贴灯数像素，不闭环、不形成外壳、不向远处扩散。
+  - **变亮回融与吐雾（0% → 50%，白雾单独提速约 20%）**：冻结层在约 50% 前完全缩回并淡至 0。白雾显形—扩散—淡出窗口由原来的 3%→56% 压缩为 6%→50%（周期占比 53% → 44%，约 2.83s → 2.35s，约提速 20%），仍与灯芯相位锁定：`.mecha-cryo-mist__puff` 自 6% 后显形，12% 约 0.22，22% 约 0.56，32% 达到约 0.64，从 `scale(0.56)` 一路扩散到 40% 的 `scale(1.06)`，45% 仍有约 0.38 的薄雾，48% 约 0.14，并在 50% 灯完全亮起时 opacity 归零（此时到达 `scale(1.28)`、向左约 4.0px），不再保留峰值后的残雾；`.mecha-cryo-mist__light` 的径向冷光同步在 16% 微亮、30% 约 0.30、40% 约 0.18、46% 约 0.07，50% 完全消退。峰值过后只保留原有灯体与背景，不与下一轮结冰重叠。
+  - 整层只在 CRYO 显示；其他主题不出现任何霜层或雾层，也不向内容区或装甲接缝扩散。
+- **皮肤级节奏差异与 20% 呼吸提速**：相比上一版，全部主题的呼吸速度提升 20%（动画周期缩短为原来的 1/1.2）：默认 CRYO / EMBER / SYNTH 为 5.333s，OCEAN 为 6.4s，RHEINMETALL 为 7.333s，FUTURE 为 3.0s。RHEINMETALL 仍保留最慢节奏、收敛对比度与最慢流光（60s）；FUTURE 仍保留最快呼吸（3.0s）、最快流光（16s）、更亮的蓝 / 青双色线与内层第二道能量边框。`--mecha-breathe-speed` 同时驱动边框内呼吸、四角光晕、HUD 标记、右侧呼吸灯以及 CRYO 的结霜层；白雾层通过派生变量 `--mecha-mist-speed` 独立计时（默认继承 `--mecha-breathe-speed`，CRYO 当前为 5.333s 与灯芯保持相位一致），其自身显形—扩散—淡出关键帧窗口已单独提速约 20%（6%→50%，约 2.35s），在灯完全亮起时刚好散尽，呼吸灯与冰晶速度不变。
+- **更流畅的呼吸动画**：所有主题的呼吸灯、菱形灯芯、边框内呼吸层、四角光晕与 HUD 标记统一改用 `--mecha-breath-ease: cubic-bezier(0.37, 0, 0.63, 1)`（easeInOutSine），明暗过渡更接近平滑余弦波。呼吸相关元素只对 `opacity` / `transform` 做动画，并显式使用 `will-change`、`backface-visibility: hidden` 交给合成层处理；移除 `.mecha-frame` 这个全屏父级上的运行时 `filter: drop-shadow`（改为静态 `box-shadow`），HUD 标记的动画不再逐帧改写 `filter`。CRYO 白雾的 SVG 运行时 `feGaussianBlur` 软边也已替换为静态径向渐变填充，减少逐帧滤镜与重绘开销；上述平滑优化不改变相位与外观结构。
 - **网格与扫描线**：每套皮肤保留原有的战术网格、水平扫描线与四角光晕；已移除所有皮肤中会从内容区上下滚过的全屏扫光带（包括未来机甲的额外斜向光带），避免经过正文时干扰视野，其余元素均保留。浅色与深色皮肤都改用普通的半透明覆盖并单独校准透明度，不再对大面积的 `mix-blend-mode` 做混合。
 - **动态效果始终生效**：插件不再因系统或浏览器的 `prefers-reduced-motion: reduce` 自动关闭边框流光、呼吸灯、HUD 动画与切换淡变，确保 Windows 关闭系统动画时仍能显示完整机甲动态。
+
+## CRYO 专属装甲背景
+
+- **仅 CRYO 启用**：`html[data-mecha-theme="cryo"]` 时显示 `.mecha-wallpaper__armor`，其余预设保持 `display: none`，不会影响其他皮肤。
+- **原创矢量绘制**：以 `viewBox="0 0 1600 1000"` 的内联 SVG 代码生成，不引用外部位图，不包含文字或机器人本体；使用 `xMidYMid slice` 铺满并裁切到界面边缘。
+- **画面层次**：深灰黑底上叠加 10 块切角渐变装甲板、15 条机械分缝、30 余条细密技术刻线、7 段少量电路纹理、冷青 / 冰蓝两组霓虹边缘光、8 条稀疏流动脉冲、关键节点呼吸灯与静态铆点。
+- **真正位于界面后方的壁纸层**：`MechaDock` 挂载时把 `.mecha-wallpaper` 插入 DSH AppFrame 的最底层（`z-index: 0`，位于 `shell.overlay` 之外），并把侧栏、中央内容列、右栏和底部状态栏提升到 `z-index: 1` 之上。会话根节点、侧栏根节点、右栏与底部根节点均改为透明，并兼容新版 DSH 插槽的多级 `display: contents` 包装（同时覆盖 `_sidebarCol > _root` / `> div > _root`、`_centerCol > _mainPanel > _root` / `> div > _root` / `> div > div > _root`、`_rightbarCol` 与 `_bottomRow` 的一层或两层包装），避免原生不透明根节点盖住壁纸。各内容列只叠加更轻的半透明深色底（侧栏 0.42、中央 0.28、右栏 0.40、底部 0.46，整体 `::before` 0.10），因此整幅装甲图会从侧栏、对话区、输入区后方清晰透出；卡片、代码块、输入框等自身表面仍保持最上层，不覆盖文字。
+- **淡化处理**：壁纸本身默认 `opacity: 0.92`，配合更轻的内容列遮罩后仍保持深色低对比度观感与正文可读性；可通过 `--mecha-armor-opacity` 统一调节装甲强度。HUD、上下双光带等边框装饰仍留在 overlay 层（`z-index: 20`）正常显示。
+- **克制脉冲**：每条脉冲只占路径约 5%–11% 长度，周期 17–27 秒错峰移动，节点明暗呼吸周期约 4.8 秒；所有动效只改 `stroke-dashoffset`、`transform` 与 `opacity`。
+
+## EMBER 专属金属蜂巢背景
+
+- **仅 EMBER 启用**：`html[data-mecha-theme="ember"]` 时显示 `.mecha-wallpaper__ember`，其他预设保持 `display: none`，不会影响其他皮肤的壁纸与特效。
+- **扁平 2D 金属面板**：以 `viewBox="0 0 1600 1000"` 的内联 SVG 生成紧密点顶六边形蜂巢（外接半径 86、单元宽约 149、行距约 129，约 10 行 × 14 列），缩小了单胞与拼接边距；面板为炭黑 / 枪灰平涂配合细拉丝纹理、暗色拼缝、枪灰拼接轨、青铜饰线、细铜高光与扁平铆钉。不使用浮雕、投影或高光渐变来制造立体凸起，也不绘制岩浆池、火焰或龟裂熔岩纹理。
+- **沿蜂巢拼接边的熔岩流光**：所有动态线条都取自真实共享边几何：5 条错峰横向锯齿链沿整排共享边行进，3 条闭合周界循环沿单个六边形边缘巡行，另有 14 个呼吸铆点。每条流光由较宽的低透明度暖橙光晕与较细的高亮熔色芯线组成，负延迟错峰；只动画化 `stroke-dashoffset` 与 `opacity`，不产生独立岩浆块或远离接缝的运动。
+- **位于内容后方的壁纸层**：静态蜂巢底图与独立动态层（`.mecha-ember-svg--fx`，`contain: strict`）叠放于 `.mecha-wallpaper` 中，位于 DSH AppFrame 最底层（`z-index: 0`）；蜂巢经过更轻的列背景与 `::before` 半透明暗色遮罩（侧栏 0.40、中央 0.25、右栏 0.38、底部 0.44、整体 `::before` 0.09）透出，不再被原生根节点遮挡。与 CRYO / FUTURE 相同，EMBER 也覆盖 `_sidebarCol`、`_centerCol > _mainPanel`、`_rightbarCol`、`_bottomRow` 下不同层级 `[class*="_root"]` 的透明选择器，兼容新版 DSH 的 `display: contents` 包装；整幅蜂巢从侧栏、对话区、标题栏、底部与输入区后方清晰可见，卡片、代码块、输入框等自身表面保持高不透明，正文可读性不受影响。
+- **强度与复用**：可通过 `--mecha-ember-opacity`（默认约 0.98）调整壁纸整体强度；SVG 标记只在模块加载时构造一次并缓存，HMR / React 重渲染不重新计算路径。
+
+### EMBER 呼吸灯熔岩电路
+
+- **仅 EMBER 启用**：`.mecha-ember-breath-circuit` 默认 `display: none`，仅 `html[data-mecha-theme="ember"]` 时显示；它位于右侧中部 `.mecha-frame__breathe` 原有菱形灯外，绝对定位在 `right: -63px; top: 50%`，在 136×120 的设计坐标系中以 SVG `viewBox="-68 -60 136 120"` 按 1:1 绘制，原点对齐灯芯中心。外层再通过 `--mecha-ember-circuit-scale`（默认 `0.34`，已在上一版 `0.68` 基础上再缩小 50%）围绕容器中心等比缩放至约 46.2×40.8px，中心与灯芯保持重合，线宽、光晕与焊盘随整体同步缩小，更紧凑克制、不抢注意力；原有灯体、灯芯与边框的样式与动画均不改动。
+- **无缝灯体衔接**：`z-index` 将熔岩电路放在灯体下层（电路 `1`、呼吸灯 `2`），全部线路起点统一锚定在灯体内部 `x=2`（位于竖向灯条与菱形灯体覆盖范围内），根部圆头端帽完全藏在灯后，不会外露或糊在菱形描边上；生长时线路从菱形与灯条的左轮廓后方顺畅伸出，形成一体化的连接。为覆盖延伸后的路径长度、避免初始露出，虚线总长由 65 调整为 73（略大于最长路径 72，尽量保持原有伸展速度）。
+- **熔岩电路几何**：10 条 PCB 风格折线组成 5 条主干，并在主干中途分叉；最长路径设计长度 72px（默认缩放后约 24.5px，从灯后可见部分约 22px），10 个末端带 halo / ring / core 三层焊盘。芯线沿灯向外由 `#ff5b22 → #ff7e30 → #ffab50 → #ffe6b3` 渐变，外侧光晕由 `#ff4518 → #ff6b26 → #ffb253` 渐变，色温越靠近灯芯越接近熔金高亮。
+- **相位与灯芯同步**：动画周期使用 `var(--mecha-breathe-speed, 5.333s)` linear infinite，0% 对应灯最暗、50% 对应灯最亮、100% 回到暗态。路径初始 `stroke-dashoffset: 73`（全部隐藏），随着灯变亮在约 0%→44% 内依次减到 0，使线条从灯后向外描生；近端焊盘约在 16%→24% 点亮，远端焊盘约在 30%→42% 点亮。灯达到峰值后，glow 层不透明度由 0.58 在约 57% 升至 0.98（变暗初期的熔光闪耀），随后与芯线、焊盘在约 86%→96% 内淡出，96%→100% 不再可见，因此变暗阶段看到的是“先发光、再消失”。
+- **性能隔离**：仅使用 `stroke-dashoffset` 与 `opacity` 关键帧，不引入滤镜、混合模式或额外 DOM 结构；父容器设 `pointer-events: none; contain: layout paint style;`，隐藏时不参与绘制，且只作用于 EMBER，不影响 CRYO 的动态霜雾或其他主题。
+
+## SYNTH 专属四路幻紫电路动态背景
+
+- **仅 SYNTH 启用**：`html[data-mecha-theme="synth"]` 时显示 `.mecha-wallpaper__synth`，其他预设保持隐藏。`buildSynthWallpaperSvg()` 生成 `viewBox="0 0 1600 1000"` 的静态底图（`.mecha-synth-svg--base`，`contain: layout paint style`）与动态脉冲层（`.mecha-synth-svg--fx`，`contain: strict`），默认强度 `--mecha-synth-opacity: 0.96`。
+- **四条对称电路主干**：`laneYs = [467, 489, 511, 533]`，围绕 `(800, 500)` 对称排列、基准间距 22px。每条路径 `M170 (y+350) L500 (y+20) L520 y H1080 L1100 (y-20) L1430 (y-350)`：从左下角沿 45° 斜线升至中部切角，再水平横穿屏幕中央（x=520–1080），最后沿对称 45° 斜线抵达右上角，两端各接一段短尾线与圆环终端焊盘。整套电路装配通过 `translate(800 500) scale(1.14) translate(-800 -500)` 围绕屏幕中心整体放大 **1.14 倍**（主干、分支、焊盘、过孔、尾线与动态脉冲一起缩放，主干中心间距约 25.1px）；底部与右上角标签不缩放，保持在边角留白处。
+- **整体下凹、外部凸起的“打开电路”结构**：`unionShape()` 用加宽描边 / 圆角焊盘计算整个电路装配（4 条主干 + 全部分支 + 焊盘 + 过孔 + 同步节点）的联合轮廓，并生成 5 个 `mask`：`mechaSynthRecessMask` 定义被掏空的整体通道；`mechaSynthInnerShadowMask` / `mechaSynthInnerLightMask` 在通道内的左上内壁压暗、右下内壁提亮；`mechaSynthOuterLightMask` / `mechaSynthOuterShadowMask` 在凸起面板的开口外沿绘制左上亮唇线和右下投影。通道外为带斜向拉丝纹理（`mechaSynthPanelGrain`）的深紫渐变凸起面板（`mechaSynthPanelGrad`，左上亮、右下暗）；整体轮廓内则是更暗的凹槽底面（`mechaSynthRecessFloor` + `mechaSynthFloorMesh` 细网格），使 4 条主干与所有细小电路看起来像刻进一块凸起面板里的整体凹槽，而不是贴在平面上的线。
+- **凸起面板的双层浮雕纹理**：额外生成反向遮罩 `mechaSynthRaisedMask`（整块白底减去 `unionShape('#000000')`），把所有装饰严格限制在非路径区域。`mechaSynthDeckWeave`（64×36 无缝菱格）以“深色凹线 + 左上偏移的亮紫高光线 + 菱心微凸点”组成绗缝压纹；`mechaSynthDeckDots`（28×28）以暗点 + 左上亮点成对出现，模拟细密压花点阵；二者叠加在原有斜向拉丝与渐变之上，让凸起面板的上下大块区域有细密、不抢线路的金属肌理。
+- **压铸浮雕饰板与中轴导轨**：左上角饰板为倒角八边形（`M158 96H512L552 136V276L512 316H158L118 276V136Z`，约 434×220），带外沿暗影 / 左上亮边 / 内缩压线、右上纵向分隔压线、3 枚右侧螺栓 + 4 枚角螺栓，以及 5 条由 `mechaSynthDeckPlateClip` 裁切的 45° 散热槽（暗槽 + 右下受光边）；中上方 `deckRail` 为 432×76 圆角压铸条，含两条带端帽的水平凹槽与中心菱形压印（`(800,164)`）。整组浮雕通过 `<g transform="rotate(180 800 500)">` 复制到右下角与中下方，形成上下、对角呼应；饰板与导轨都处于静态底图内，不参与动态层动画，不增加脉冲的渲染负担。
+- **电路细节**：左下斜线段与右上斜线段由 `s0Defs` 生成直角和 45° 细小分支、软分支、圆环焊盘，右上分支通过中心对称映射到对应外层 / 内层主干；水平段由 `hDefs` 生成向两侧伸出的短分支、阶梯折线与焊盘，外层分支较舒展、内层分支较短，并在主干上布置 4 枚过孔与 `x=800` 的 4 枚同步节点。文字标注为 `SYNTH PROTOCOL // IO-BUS 04`（左下）与 `TX-SYNC // VIOLET LINK`（右上）。
+- **同步紫色流光**：每条主干叠加三条对齐的 `pathLength="100"` 脉冲路径——宽 12px 低透明光晕、4.6px 亮紫光束与 1.8px 白芯——共享 `mecha-synth-flow 10s linear infinite`，通过 `stroke-dasharray` / `stroke-dashoffset` 从 `20 → -100` 同步移动：0%–4% 进入并显形，4%–44% 四路同时贯穿斜线与中部水平道，44%–52% 向右上离场并淡出，52%–100% 隐藏停顿，随后开始下一轮。全部动画仅修改 `stroke-dashoffset` 与 `opacity`。
+- **透明化与复用**：SYNTH 也通过 `.mecha-host-frame` 的多层 `_root` 透明选择器让电路从侧栏、对话区、右栏与输入区后方透出，列遮罩保持轻量（侧栏 0.62、中央 0.42、右栏 0.54、底部 0.58、`::before` 0.07）；卡片、输入框与弹层仍保持高不透明表面。底图里的凹槽、倒角与高光均为 SVG 静态几何 / 遮罩，只在模块加载时构造一次并缓存，动态层仍只有 12 条 `stroke-dashoffset` / `opacity` 脉冲路径。
+
+### SYNTH 呼吸灯紫电惊雷
+
+- **仅 SYNTH 启用**：`buildSynthBreathLightningSvg()` 在右侧中部共享菱形呼吸灯外生成 `.mecha-synth-breath-lightning`（`viewBox="0 0 140 188"`，整体显示尺寸 `35px × 47px`、`right: -12.25px; top: 50%; margin-top: -23.5px`，在初版 `140px × 188px` 基础上两次各缩小 50%，现为初版尺寸的 25%；起点坐标 `(71,94)` 始终对准灯芯，`pointer-events: none`，仅 `html[data-mecha-theme="synth"]` 显示）。原有灯体、灯条与灯芯样式及 5.333s 呼吸相位保持不变。
+- **电弧结构**：A 组为从灯缘向左上延伸的主折线，分叉为 3 条长短不一的闪电；B 组为向左下延伸的 3 条主闪电；C 组为中心短电弧与上下各一条电弧，并在末端配置 6 枚四角星形火花（`.synth-spark--a/b/c`）。每组包含宽幅 halo、紫色 beam 与白色 core 三层描边，两条 `.synth-bolt__runner` 白色行波沿主干以 `pathLength=100` 的 `stroke-dashoffset` 奔跑；另有 `.synth-lightning__charge` 淡紫电荷弧线与 `.synth-lightning__flash` 径向紫色光晕。SVG 定义 `mechaSynthFlashHalo`、`mechaSynthBoltGlow`、`mechaSynthBoltBeam` 三个径向渐变。
+- **与呼吸同步的闪现**：全部动画使用 `--mecha-breathe-speed`（SYNTH 5.333s）与 `--mecha-breath-ease`：halo 在 38%–70% 渐亮并在 48%–54% 保持 ~0.8 峰值；charge 在 40%–62% 达峰后淡出；A / B / C 三组闪电与火花分别在 39%–67%、42%–68%、37%–70% 区间以 `steps(1,end)` 错峰频闪；runner 在 43%–67% 沿主干滑动。只动画 `opacity` 与 `stroke-dashoffset`，无实时滤镜；静态 markup 只在模块加载时构造一次并缓存。
+
+## RHEINMETALL 专属陀螺环动态背景
+
+- **仅 RHEINMETALL 启用**：`html[data-mecha-theme="rheinmetall"]` 时显示 `.mecha-wallpaper__rhein`，其他预设保持 `display: none`。底图与动态效果拆为 `.mecha-rhein-svg--base`（静态盘面 + 旋转壳层，`contain: layout paint style`）与 `.mecha-rhein-svg--fx`（独立环绕光轨动态层，`contain: strict`）两张叠放 SVG，置于 `.mecha-wallpaper` 最底层，默认强度 `--mecha-rhein-opacity: 0.98`。
+- **正中心巨型立体圆环**：`buildRheinWallpaperSvg()` 以 `viewBox="0 0 1600 1000"`、圆心 `(800,500)` 绘制外径约 855px 的机械陀螺仪：外钢环 r=380（多段拉丝金属渐变 + 双侧倒角 + 8 颗螺栓）、宽 24px 的暗钢凹槽与黄铜嵌线轨道、72 个齿轮刻度与 72 个表盘刻度、内钢环 r=304、r=288 凹面碟形镜片（亮心暗边径向渐变 + 定向高光 + 内阴影 + 投影）、中心球面轮毂（r26 金边 + r14 内环 + 金菱 r10 + 亮芯 + r20 金点）。原先四枚 45°/135°/225°/315° 的斜置大卡箍以及金属外壳 0°/90°/180°/270° 位置的四个梯形卡耳均已移除，外钢环表面保持连续圆环线条；背景叠加浅银灰渐变、径向大气提亮、工程点阵、水平拉丝、测绘圆与四角括弧，以及 `RHEINMETALL // GYRO-RING 04`、`PANZERWERK · PRÄZISION`、`RHEINSTAHL // 360° FIRE CONTROL`、`SYS 04 // WERK NORM`、`GUNNER OPTIC // GYRO STAB` 等技术标注。
+- **每一层环壳各自旋转**：所有环层放入随 `(CX,CY)` 平移到原点的 `<g class="rhein-shell">`，以 `transform-box: fill-box; transform-origin: center` 与独立 `--rhein-shell-speed` 匀速旋转，并添加非对称金色 / 钢色 / 熔红标记弧让细微转动清晰可辨：外钢环壳（88s 正向；齿轮刻度、螺栓与 r372 金色标记弧同步旋转）；暗钢凹槽 / 黄铜嵌线壳（54s 反向；r348 槽、r354 金色标记弧与 r342 细线）；内钢环 / 表盘刻度壳（36s 正向；r304 内圈、r298 钢色与 r304 熔红标记弧）；镜片外轨壳（r260/238/216/194，70s 反向）；镜片内轨壳（r172/150/128/106/84/62/40，28s 正向）；中心轮毂壳（18s 反向；r38 轮缘、r26 主体、r14 内环、金菱、亮芯与 r20 金点同步绕轴）。静态的碟形镜片、镜片边线、外圈光晕 / 阴影与文字不旋转，避免整幅画面晃动。
+- **镜片内与外壳的环绕光轨**：镜片内先绘制 11 条同心圆形轨道（r260/238/216/194/172/150/128/106/84/62/40），动态层用 `clipPath` 裁到镜片内半径 r=279 的区域；不再有水平磁轨、往返流梭或探针。11 条动态光轨均为 `pathLength=100` 的同心圆，采用金 / 钢 / 熔红三色，周期 12s–36s，顺逆时针交替、负延迟错峰，由宽幅低透明光晕圈 + 较细芯线（+ 部分菱形光点头与光点头光晕）组成，通过 `.rhein-fx__orbit` 绕中心连续旋转，每圈带透明 `.rhein-fx__orbit-bounds` 参考圆以保证 `fill-box` 中心严格落在圆心。外壳四周另加 5 条 r=423/436/449/461/474 的环绕光轨（周期 26s/38s/52s/68s/84s，金/钢/熔红，正反交替，前三条带菱形光点头），它们位于任意裁剪区域之外并环绕整只圆环飞行。圆环外改叠加三层同心圆环轨道：最外层钢金渐变冠环（`crest`，r=691，168s 反向）、外层金色环（`outer`，r=583，124s 正向）与内层钢蓝环（`inner`，r=511，86s 反向）；冠环在金环外 108px 处新增（等于 72px 层间距的 150%），金环—钢蓝环间距为 72px（由 48px 扩大 50%），钢蓝环到内层陀螺环外沿（r≈436，含光晕轮廓）间距为 75px（由 50px 扩大 50%）。每层由渐变主环、宽幅低透明光晕、外发光、`pathLength=100` 的虚线高光段、四段径向高亮弧线（45°/135°/225°/315° 附近，中心带菱形节点）以及圆环刻度组成；冠环采用钢蓝—金色混合渐变 `mechaRheinCrestFx`，节点与刻度位于半径外缘，旋转方向与金环相反的交替节奏。不再使用圆角矩形和径向遮罩，改为以 `(0,0)` 为圆心的 `<circle>` / 圆环弧段直接围绕中心陀螺环完整呈现（冠环与金环半径超出画布半高，上下最外缘被画布裁切，环弧主要沿左右两侧与四角展开）。三层圆环同处独立动态 SVG 的 `rhein-frames` 组中，以 `fill-box` 中心绕轴旋转并只动画化 `transform`，与呼吸灯、轨道互不干扰；全部动态层只动画 `transform` 与 `opacity`，无实时滤镜。
+- **整幅透出与性能**：RHEINMETALL 与 CRYO / EMBER / FUTURE 相同，对侧栏、中央内容列、右栏和底部的新版 DSH 多层 `_root` 包装透明化，只保留轻量半透明冷灰遮罩（侧栏 0.62、中央 0.36、右栏 0.52、底部 0.58、整体 `::before` 0.05），使巨型银环完整透出到界面后方，卡片、输入框与弹层仍保持高可读表面。旋转壳层、动态光轨与三层同心圆环轨道均使用 `will-change: transform` 独立合成，静态盘面与文字不参与动画；SVG 只在模块加载时构造一次并缓存。
+
+### RHEINMETALL 雷达扫描呼吸灯
+
+- **仅 RHEINMETALL 启用**：`buildRheinBreathRadarSvg()` 在右侧中部原有菱形呼吸灯外加 `.mecha-rhein-breath-radar`（`width/height: 140px`、`right: -64px; top: 50%; margin-top: -70px`，中心与菱形灯芯保持在同一条水平中线；`transform: scale(var(--mecha-rhein-radar-scale, 0.47))`，在初版 0.94 基础上以灯芯为中心缩小 50%，`pointer-events: none`，仅 `html[data-mecha-theme="rheinmetall"]` 显示）。原有灯体与灯芯样式、颜色和 7.333s 呼吸相位保持不变；其他预设不出现雷达。
+- **静态雷达盘**：`viewBox="-70 -70 140 140"` 的底图包含径向金属背板 `mechaRheinRadarPlate`、金色外圈 r=60 与细边 r=57、虚线距标圈 r=48 / 24、实线圈 r=36 / 12、12 根辐条（每 30°，90° 主轴加粗金线）、36 枚刻度（每 10°，每 3 major）、4 段位于 45° / 135° / 225° / 315° 的 r=66 外括弧（每段 18°）、中心环 r5.4 与中心菱形。
+- **动态扫描**：动态层与底图叠放并同样居中。旋转组 `.rhein-radar__scan > .rhein-radar__rotor` 带可逆时针连续旋转的扫描扇（宽扇面 -68°→0°、近端亮束 -26°→0°、前导线与圆点），内部包含一个 `fill/stroke: none` 的对称参考圆以确保 `transform-box: fill-box; transform-origin: center` 精确围绕表盘中心旋转；两枚 r22 距离脉冲环以半周期错峰扩散淡出；6 个错峰闪烁的目标 blip 分布在扫过的不同象限（金 / 熔红 / 钢蓝），中心 glint 随呼吸明暗。全部动画由 `--mecha-breathe-speed`（RHEINMETALL 7.333s）、`--mecha-breath-ease` 与 `opacity / transform` 驱动，不触发布局与全幅重绘。
+
+## FUTURE 专属轨道神盾动态背景
+
+- **画面构成**：`buildFutureWallpaperSvg()` 生成 `viewBox="0 0 1600 1000"` 的 ORBITAL AEGIS / AERO FRAME // MK.V 轨道神盾。以 `(1150, 395)` 为圆心绘制多层同心轨道环、刻度、十字基线、蓝色与玫红热点及半透明轨道辉光盘；一条带有分块装甲板、凹槽、螺栓与虚线轨道的宽幅磁轨斜贯画面；右侧与左下角布置多层尖锐金属翼片；角落标注 `SYNC 98.6`、`MAG-RAIL 01 // AEGIS LANE`、`ORBITAL LINK 02 // SYNC`、`AERO FRAME // MK.V` 等战术读数。全图使用浅冷白/淡蓝/电光蓝与少量玫红作为强调色，与 FUTURE 亮白外甲配色统一。
+- **静态 / 动态分层**：壁纸由 `.mecha-future-svg--base`（静态底图，`contain: layout paint style`）与 `.mecha-future-svg--fx`（独立动态层，`contain: strict`）叠放组成，置于 `.mecha-wallpaper` 最底层。静态底图包含轨道环/刻度/装甲基座/翼片/全部文字；动态层只保留围绕 `(1150, 395)` 的扫描扇形（`mecha-future-spin 42s`）、外轨（`26s`）与反向内轨（`18s`）、轨道热点呼吸（`mecha-future-beacon 3.8s`）、核心菱形脉冲（`mecha-future-core 4.8s`）以及沿磁轨疾驰的带光晕光包（`mecha-future-packet`，同时使用正向与反向、不同速度与负延迟）。全部动画只涉及 `transform`、`stroke-dashoffset` 与 `opacity`。
+- **真正透出到界面后方**：FUTURE 将 `.mecha-host-frame` 的侧栏、中央内容列、右栏和底部栏背景改为高透光白蓝渐变（分别约 0.56 / 0.34 / 0.50 / 0.56），并把宿主 `::before` 压到约 0.04；同时针对新版 DSH 的 `display: contents` 插槽包装层，将 `_sidebarCol`、`_centerCol > _mainPanel` 与 `_bottomRow` 下不同层级的 `[class*="_root"]` 根节点设为 `background: transparent !important`，确保原生不透明面板不再遮挡壁纸。HUD、输入框、任务条与菜单保留自身高不透明表面，因此壁纸从留白与半透明底层后透出，正文仍清晰可读。可通过 `--mecha-future-opacity` 调节强度；仅 `html[data-mecha-theme="future"]` 显示。
+- **左上角 AEGIS 纯线条机甲头像与呼吸特效**：`buildFutureHeadMarkup()` 在动态层左上区域以纯线条 wireframe / 工程制图风格绘制原创机甲头部（中心 `(446,210)`，约 110px 半径），与 `ORBITAL AEGIS` 壁纸叠放并位于磁轨上方。全部结构均为 `fill: none`，不使用任何渐变或色块填充：只以钴蓝 / 青蓝的不同粗细描边与透明度勾勒头盔切面、外扩 V 形天线与圆端、双耳通讯翼舱与侧向短翼、切角额甲、双眼框线与内框、双颊各 3 道散热槽、口部进气格栅与下颌护甲、领甲肩翼及两层刻度校准光环；仅额头与胸口菱形棱晶、耳侧节点与少量外环弧段以洋红描边作线稿点缀。下方标注 `AEGIS HEAD // PILOT LINK 05`。动画由 `var(--mecha-breathe-speed, 3s)` 与 `var(--mecha-breath-ease)` 驱动并与 FUTURE 灯芯同相：`.future-head__lift` 通过 `mecha-future-head-lift` 轻微上浮 / 放大，`.future-head__aura` 外圈虚线与 `.future-head__breath-ring` 双层校准环扩散，`.future-head__eyes` 开合呼吸，叠加 `.future-head__pulse--eye/core/flare` 青色虚线眼光环与眼芯线、`.future-head__pulse--gem/chest` 洋红虚线棱晶脉冲环、`.future-head__pulse--vent` 颊部散热槽描边与 `.future-head__tip` 天线端圈点亮，峰值后回落；全部仅使用 `opacity` / `transform`，无实时滤镜，其他主题隐藏。原填充版使用的 `mechaFutureHeadAura / Dark / Silver / Blue / Deep / Eye / Gem / GlowCyan / GlowPink` 渐变定义已全部移除，标记在加载时缓存。
+
+### FUTURE 全息矢量光翼呼吸灯
+
+- **仅 FUTURE 启用**：`buildFutureBreathVectorSvg()` 生成 `.mecha-future-breath-vector`，由 `MechaDock` 插入 `.mecha-frame` 右侧中部、与 `.mecha-frame__breathe` 同位叠加；默认 `display: none`，仅 `html[data-mecha-theme="future"]` 时显示，位于原有灯芯位置并围绕 `--mecha-future-wing-scale`（默认 `0.48`，初版 `0.96`，整体特效已缩小 50%）缩放。原有菱形呼吸灯、灯芯与互斥机制保持不变，3.0s 呼吸相位与配色不变。
+- **矢量结构**：以 `viewBox="-66 -70 132 140"` 绘制，包含上下各 3 层（内/中/外）蓝青渐变翼片、4 枚灯尖（外侧 2 枚玫红、内侧 2 枚蓝白）、C 形全息括弧准星、内环虚线、左侧 3 条水平刻度、底部大写 `LINK` 标签以及 5 道水平速度线。所有元素均在 SVG 内以 `opacity`、`transform`、描边 `stroke-dashoffset` 动画，无实时滤镜或位图。
+- **与灯芯同步的呼吸阶段**：使用 `var(--mecha-breathe-speed, 3s)` 与 `var(--mecha-breath-ease)` 驱动全部关键帧（光晕 `mecha-future-vector-halo`、翼片填充 `-fill`、翼缘描边 `-edge`、翼脉 `-rib`、准星 `-reticle`、速度线 `-streak`、灯尖 `-tip`）。0%–6% 光晕与填充从暗态开始展开；22%–42% 翼片、翼脉和准星逐层展开并变亮；42%–56% 为峰值（翼片高亮、准星张开、玫红灯尖点亮，约 43%–64% 速度线向外掠出后消失）；64%–94% 光晕、翼脉、描边和灯尖依次衰减并向外略扩散，94%–100% 完全消失，与灯芯 3.0s 呼吸相位一致。通过负延迟让上方和下方翼片略有错峰，呼吸更有机。
+- **性能与互斥**：仅 `FUTURE` 渲染，其他预设隐藏且不参与绘制；容器 `pointer-events: none; contain: layout paint style`，动画只操作各子层自身，不触发布局或全幅重绘。
+
+## OCEAN 专属深渊潮汐动态背景
+
+- **仅 OCEAN 启用**：`html[data-mecha-theme="ocean"]` 时显示 `.mecha-wallpaper__ocean`，其余预设保持 `display: none`。`buildOceanWallpaperSvg()` 生成 `viewBox="0 0 1600 1000"` 的两张叠放 SVG：静态底图 `.mecha-ocean-svg--base`（`contain: layout paint style`）与动态层 `.mecha-ocean-svg--fx`（`contain: strict`）；整体强度由 `--mecha-ocean-opacity` 控制（默认 `0.98`）。SVG 只在模块加载时构造一次并缓存。
+- **全蓝深海配色**：主题色板锁定钴蓝 `#3d8bff`、靛蓝 `#6b7cff`、冰蓝 `#7ad7ff` 与深海军蓝底色（`#050a1e → #08142e → #0c1e42 → #122b5c`）；状态色也全部改为蓝系（成功 `#4f9bff`、错误 `#8399ff`、提醒 `#a5c9ff`、特殊 `#6f7dff`）。OCEAN 专属 CSS 与 SVG 生成器不再使用青绿、橙、紫或灰色高光，从而与 CRYO 的冰青机械、EMBER 的熔金、SYNTH 的幻紫、RHEINMETALL 的钢金和 FUTURE 的亮白浅蓝明确区分。
+- **静态海底底图**：从表层钴蓝到深渊近黑的渐变海水、右上 `#3c8cff` 径向光晕与 6 条斜向入水光柱、细密上升气泡与星点；左右两座海山各 6 圈闭合等深线（`ocean-base__contour`，透明度 0.14–0.29，部分为断续测绘线），底部另有 6 条海山横剖弧线；左右两株枝状海扇与 36 根海草（靠边海草中约 62% 带发光尖端）构成海底轮廓；四条潮汐波带 `W1 y≈812 / W2 y≈690 / W3 y≈302 / W4 y≈924` 由静态波形 + 宽幅柔光 + 流动亮束叠成；右侧测深刻度尺从 `-0 m` 标到 `-2880 m`；左上 / 右上 / 左下 / 右下布置 `OCEANISM // ABYSSAL TIDE`、`PHOSPHOR 480 nm // DEEP CURRENT`、`PELAGIC LAYER // 0–200 M`、`BIOLUMINESCENT ZONE // TIDE LOCK` 等八组标注，字号与位置避开宿主顶栏与底部状态栏（底部文字为可读性提高到 0.68–0.88 透明度）。
+- **动态层与节奏**：
+  - **焦散光纹**：3 组焦散虚线（`ocean-fx__caustic--a/b/c`，12–18s 交替漂移 ±26px 并伴随 9s 的 `stroke-dashoffset` shimmer），模拟海面折射在水中的摇曳光网。
+  - **潮汐波动与潮流**：4 条 `ocean-fx__swell--w1..w4` 主波以 11–17s 水平 ±18px 轻微摆动；每条波上叠一条 `ocean-fx__current` 亮束与一条 `ocean-fx__current-glow` 宽幅柔光，按 13–23s 周期让虚线光段沿波形单向流过（`stroke-dashoffset: -110`），四层相位错开。
+  - **上升浮游光点**：`ocean-fx__drift--far/mid/near` 三层点阵分别以 72s / 46s / 30s 匀速上浮 1000px 并无缝循环，单个光点 `ocean-fx__mote` 以 6.4s 明暗闪烁，部分带径向光晕。
+  - **水母**：两只半透明水母（`ocean-fx__jelly--a` 位于 `(1232,252) scale(1.12)`，`--b` 位于 `(436,642) scale(0.64)`）分别以 17s / 21s 缓慢上下漂移；伞盖（`ocean-fx__jelly-bell`）以 6.4s 呼吸节奏缩放，触手（`ocean-fx__jelly-tentacles`）以 8s / 9.5s 随波摆动。
+  - **蝠鲼**：两尾半透明蝠鲼以 `ocean-fx__ray--major`（`translate(0 310) rotate(-5)`，46s 从左至右 `-500 → 1960px`）与 `--minor`（`translate(0 706) rotate(176)`，62s 从右至左 `1920 → -520px`）反向巡游，半透明翼面只叠加轻微的明暗呼吸，不遮挡正文阅读。
+  - 全部动态只动画化 `transform`、`opacity` 与 `stroke-dashoffset`，没有实时滤镜或位图。
+- **透出与隔离**：OCEAN 同样把 `.mecha-host-frame` 的侧栏、中央列、右栏、底部行及其多层 `_root` 包装节点设为透明，仅叠加轻量深海军蓝遮罩（侧栏 0.56、中央 0.26、右栏 0.48、底部 0.54、整体 `::before` 0.04），让整幅海域从对话区、输入区与侧栏后方透出；卡片、输入框与弹层保持自身表面。
+
+### OCEAN 潮汐水母呼吸灯
+
+- **仅 OCEAN 启用**：`buildOceanBreathTideSvg()` 在右侧中部原有菱形呼吸灯位置叠加 `.mecha-ocean-breath-tide`（`right: -76px; top: 50%; width: 152px; height: 172px; margin-top: -86px`，`viewBox="-76 -86 152 172"`，原点 `(0,0)` 对准灯芯中心；`z-index: 2`，`pointer-events: none`，仅 `html[data-mecha-theme="ocean"]` 显示）。原有灯体、灯条与 6.4s 呼吸相位保持不变。
+- **水母伞与涟漪**：`.ocean-tide__bell` 是以灯芯为圆心向左展开的半透明水母伞（含弧形伞盖、放射伞脉、内缘钩线与发光伞心）；灯光升到约 54%–64% 时由 `scale(0.18)` 展开到 `scale(1.06,1.02)`、透明度至 0.96，随后在 88% 前收束消失。两枚 `ocean-tide__ring` 以 22% 相位错峰从 `scale(0.2)` 扩散到 `scale(1.62)` 并淡出；`ocean-tide__aura` 在 50%–64% 达到 0.8–0.98 的峰值。
+- **触手与光点**：6 条描生触手（`stroke-dasharray: 26 112`、`stroke-dashoffset: 110 → 0`）在 22%–78% 间依次舒展并以 0.08–0.4s 延迟错峰；6 枚冷白蓝光点（`ocean-tide__mote`，三组不同漂移轨迹）从灯芯向左上 / 左下浮起；`ocean-tide__core` 径向冷芯与四角星芒（`ocean-tide__star`，峰值旋转展开 18°→64°）与灯芯同步点亮并最先熄灭。
+- **性能**：仅使用 `opacity`、`transform` 与 `stroke-dashoffset` 关键帧，无实时滤镜；淡出后完全不绘制，只在 OCEAN 呼吸周期后半段短暂出现。
 
 ## 流畅切换
 
@@ -31,8 +128,8 @@
 
 ## 使用位置
 
-- 右下角 `MECHA` 悬浮 HUD：展开后可在六档之间一键切换，点击后当前预览色板立即高亮并同时换肤，随后在右下角确认同步状态。
-- 设置 → 通用设置：在页面下方滚动到「机甲主题 · 预设涂装」卡片，包含六张色板预览卡与同步状态。
+- 右下角 `MECHA` 悬浮 HUD：展开后可在七档之间一键切换，点击后当前预览色板立即高亮并同时换肤，随后在右下角确认同步状态。
+- 设置 → 通用设置：在页面下方滚动到「机甲主题 · 预设涂装」卡片，包含七张色板预览卡与同步状态。
 - 原有的「浅色 / 深色 / 跟随系统」外观选择仍保留，并作为原厂外观使用。
 
 ## 交互细节
@@ -44,17 +141,24 @@
 
 ## 实现说明
 
-- 浏览器端通过 `ctx.theme.register` 注册五套自定义主题（3 套 `dark` + 2 套 `light`），使用 DSH 官方别名变量重绘整个界面。
+- 浏览器端通过 `ctx.theme.register` 注册六套自定义主题（4 套 `dark` + 2 套 `light`），使用 DSH 官方别名变量重绘整个界面。
 - 额外样式由插件自身的 `<style>` 注入，HUD 与设置卡片均为插件拥有的界面，不改动宿主源码。
 - `preset` 存储于宿主插件配置命名空间 `mecha-theme`，由 `configForms` 提供实时快照与写入；视觉层通过内部 bridge 先预览、后确认，失败可回退。
 - 边框流光与呼吸元素使用合成友好的 `transform` / `opacity` 动画，减少全屏滤镜与混合模式带来的逐帧开销。
+- **性能优化（流畅度）**：CRYO 装甲、EMBER 蜂巢、SYNTH 电路、RHEINMETALL 陀螺环、FUTURE 轨道神盾与 OCEAN 深渊潮汐壁纸均拆为静态底图与动态光效两张叠放 SVG（`.mecha-armor-svg--base` / `--fx`、`.mecha-ember-svg--base` / `--fx`、`.mecha-synth-svg--base` / `--fx`、`.mecha-rhein-svg--base` / `--fx`、`.mecha-future-svg--base` / `--fx`、`.mecha-ocean-svg--base` / `--fx`）。RHEINMETALL 将静态盘面、镜片、文字留在底图，旋转壳层（`.rhein-shell`）作为底图内的独立合成层运行，环绕光轨与轮毂脉动 / 镜片轨道进入 `contain: strict` 的动态层，避免其动画触发整张壁纸重绘；OCEAN 把海底地形、海扇、海草、波浪底线与全部文字留在底图，浮游光点、水母、蝠鲼、焦散与潮流全部进入 `contain: strict` 的动态层，FUTURE 的机甲头像全部呼吸层同处动态层并只动画化 `opacity` / `transform`。RHEINMETALL 雷达盘与 OCEAN 水母呼吸灯同样把静态 / 动态结构分层，并用独立容器隔离。装甲霓虹父组 `.armor-neon` 只动画 `opacity`，静态光晕由子组 `.armor-neon__glow` / `__core` 承担；EMBER 流光同样将静态蜂巢轨、铆钉与动态芯线分层。HUD 触发按钮与面板不再使用实时 `backdrop-filter`，改用高不透明度渐变背景与静态内阴影，保留原有外形、边框与配色；七张主题卡片仅在 HUD 展开时渲染，收起时不保留 React 子树；固定装饰层（边框、壁纸、角标、HUD 停靠点）使用 `contain` / `will-change` 隔离重绘范围。装甲、蜂巢、SYNTH 电路、RHEINMETALL 陀螺环 / 雷达、FUTURE 光翼 / 机甲头像、OCEAN 潮汐水母、霜晶与白雾 SVG 标记在模块加载时生成一次并缓存，React 重渲染不再重复拼接数百个路径字符串；EMBER / SYNTH 呼吸灯特效与 OCEAN 水母灯效同样在模块加载时构造一次并只动画化 stroke-dashoffset、transform 与 opacity，隐藏状态不参与绘制。
+- **滚动期间动画连续**：不监听滚动状态，不在滚动时暂停动画、隐藏动态图层或切换特效模式；壁纸、边框光效、呼吸灯与 HUD 动效在滚动期间保持与静止时一致的连续播放。已有的静态 / 动态 SVG 分层、合成层隔离与重绘范围控制继续保留。
 - 卸载或禁用插件时自动移除装饰并恢复原厂主题。
 
 ## 兼容性与排障
 
+- OCEAN 深渊潮汐与潮汐水母实测：在运行中的 DSH 桌面 Web GUI（1624×1042）从 HUD 选择 `06 / OCEAN 海洋主义` 后，右下角状态由 `SYNTH` 切换为 `OCEAN`，`cordis.patch.yml` 的 `mecha-theme.preset` 已落盘为 `ocean`。8 帧 live 采样（约 0.85s 间隔）确认四层潮汐亮束沿波形流动、水母伞与触手摆动、蝠鲼横向巡游、浮游光点上升；右侧潮汐水母灯效在灯芯峰值帧展开（灯区平均亮度由约 25.8 升至 42.9），可见水母伞向左张开、双层涟漪、描生触手与冷白光点；截图与壁纸干净预览见 [ocean-lamp-cycle.png](../release/ocean-lamp-cycle.png)、[ocean-wallpaper-preview.png](../release/ocean-wallpaper-preview.png) 与 [ocean-full-live.png](../release/ocean-full-live.png)。
 - DSH 的 `ui-theme` 配置只接受内建的 `light / dark / system`，且所有插件配置表单共享同一个设置镜像。外部主题 `ctx.theme.setTheme('mecha-*')` 不会写入 `ui-theme.preference`；因此镜像更新触发 `ThemeRuntime.adopt()` 时，DSH 可能把内存中的偏好短暂还原为已持久化的内建值。
-- 本插件把 `mecha-theme.preset` 作为唯一真实来源：当 DSH 因共享镜像还原内建主题、但配置仍是机甲预设时，插件会在 `theme/change` 中重新应用对应的 `mecha-*` 主题；它不会因为这次内部还原而把 `preset` 写成 `off`。只有用户主动选 `OFF` 时才解除涂装并恢复进入机甲模式前的内建主题。
+- 本插件把 `mecha-theme.preset` 作为唯一真实来源：当 DSH 因共享镜像还原内建主题、但配置仍是机甲预设时，插件会**在 `theme/change` 派发结束后的微任务中**重新应用对应的 `mecha-*` 主题（不能在事件监听器内同步重入 `setTheme`，否则 `ThemePresenter` 会被同一轮事件继续派发的旧浅色快照覆盖，出现“状态已是 CRYO 但页面还是浅色”的冷启动 bug）。初次启动直接同步提交配色，不等待 View Transition。只有用户主动选 `OFF` 时才解除涂装并恢复进入机甲模式前的内建主题；彻底退出并重新登录 DSH 后已验证自动恢复 CRYO。
 - 已在运行中的 DSH 桌面 Web GUI 实测：`OFF→CRYO`、`CRYO→EMBER`、`EMBER→SYNTH`、`SYNTH→OFF` 均稳定生效；加入流畅切换后实测 `FUTURE→RHEINMETALL→SYNTH→FUTURE` 连续切换、淡变中间帧、卡片即时高亮、配置落盘与插件热重载恢复均正常。
 - 最终对称改版实测：Windows 关闭系统动画时仍可见顶部 / 底部光带与呼吸灯运动；两帧像素采样得到顶部与底部光带横坐标一致（约 `443–696` 与 `534–775`，并同步右移），左右两侧保持静止细边线，`RHEINMETALL→SYNTH→FUTURE` 即时切换与持久化正常。
+- FUTURE 轨道神盾与矢量光翼实测：在运行中的 DSH 桌面 Web GUI（1624×1042）确认整幅壁纸在半透明侧栏/对话区后清晰可见，右侧光翼随 3.0s 灯芯相位展开、峰值与消散；6 帧光翼周期采样（0.49s–3.81s）覆盖展开→暗态→峰值→回落，峰值帧（3.13s）测量到最高蓝色发光像素占比。设计权衡：通过提高轨道/磁轨/翼片对比度并保持列背景为 0.34–0.56 的半透明覆盖，让壁纸成为可辨识的“浅色轨道神盾”，同时保持聊天文字与输入控件的可读性；当宿主面板结构外包 `display: contents` 插槽时，必须使用兼容多级 `> div > [class*="_root"]` 的透明选择器，否则原生根节点的 `rgb(242,247,255)` / `rgb(235,244,255)` 不透明背景会完全遮住壁纸。
+- FUTURE 左上角 AEGIS 线稿机甲头部实测：在运行中的 DSH 桌面 Web GUI（1624×1042）确认 `preset: future` 实机画面左上角显示完整纯线条头部、`AEGIS HEAD // PILOT LINK 05` 标注与双层校准光环，线稿与右侧轨道神盾的蓝 / 洋红描边风格统一，无任何填充色块，也不遮挡侧栏导航与聊天正文；9 帧实机连续采样确认眼睛虚线环、额头 / 胸口洋红脉冲环、外圈虚线光环与整体上浮随 3.0s 灯芯周期逐层点亮再渐隐回落；`node --check`、JSON 校验与预览链接检查通过，旧的填充版渐变定义与 `fill="url(#mechaFutureHead…)"` 引用均已清除。预览见 [future-head-preview.png](../release/future-head-preview.png) 与 [future-head-cycle.png](../release/future-head-cycle.png)。
+- RHEINMETALL 陀螺环与雷达实测（逐层旋转改版）：在运行中的 DSH 桌面 Web GUI（1624×1042）8 帧连续采样（约 0.49s–6.83s，帧间隔约 0.9s）中，可见外钢环刻度、螺栓与金色标记弧、黄铜嵌线层、内圈刻度、镜片同心轨道、外壳环绕弧段与菱形光点头持续位移：外钢环顺向转动、凹槽/黄铜嵌线反向层与内圈反向层相对位移明显，环绕光轨金 / 钢 / 熔红弧段分速绕环；镜片内 11 条同心轨道与菱形光点沿顺时针 / 逆时针两向旋流，无左右往返流梭或探针；四枚斜置大卡箍与金属外壳上的四枚正位梯形卡耳现已全部移除，轮毂保留呼吸与金点旋转；右侧雷达扫描盘缩放至初版 50%（`--mecha-rhein-radar-scale: 0.47`）后仍保持完整扫描扇旋转、同相双层脉冲与多色 blip。环区 / 镜片区（含界面流式文字）帧间平均绝对差约 2.83–3.19/255，雷达区约 0.96–1.46/255。预览见 [`release/rhein-ring-cycle.png`](../release/rhein-ring-cycle.png)、[`release/rhein-lens-cycle.png`](../release/rhein-lens-cycle.png) 与 [`release/rhein-radar-cycle.png`](../release/rhein-radar-cycle.png)。
+- CRYO / EMBER 壁纸穿透改版实测：在运行中的 DSH 桌面 Web GUI（1624×1042）中，HUD 连续切换 `FUTURE → CRYO → EMBER → FUTURE → CRYO` 均即时生效并落盘（最终 `preset: cryo`）。CRYO 的整幅切角装甲壁画（左侧竖向装甲板与右侧冰蓝霓虹线）和 EMBER 的整幅蜂巢拼缝/熔岩流光（侧栏、对话区与输入区后方连续可见）均不再被原生不透明根节点遮挡；中央内容列 0.28 / 0.25 的轻遮罩下正文、代码块、卡片与输入框仍清晰可读，深色面板保持原厂表面，浅色 FUTURE 亦未受新增透明规则影响。
 - 新增 `RHEINMETALL` / `FUTURE` 后需让宿主端重新读取配置 schema（重启 DSH，或在插件管理中关闭再启用该 bundle），否则旧宿主进程仍只接受 `cryo / ember / synth / off`，写入新预设会显示“保存失败”。
 - 若以 `link:` 方式安装时启动报 `ERR_MODULE_NOT_FOUND: Cannot find package '@deepseek-ai/schemastery'`，请在插件真实目录下提供该依赖的解析路径（如指向 profile 内同名包的 junction），或改用发布 tgz 安装。

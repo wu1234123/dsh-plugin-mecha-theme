@@ -1,7 +1,7 @@
 {
   "name": "dsh-plugin-mecha-theme",
-  "version": "0.2.0",
-  "description": "Futuristic mecha interface presets for DeepSeek Harness: Cryo, Ember, Synth, Rheinmetall and Future Mecha, with symmetric top-bottom light bands, breathing beacons and instant smooth theme switching.",
+  "version": "0.3.0",
+  "description": "Futuristic mecha and deep-sea interface presets for DeepSeek Harness: Cryo, Ember, Synth, Rheinmetall, Future Mecha and Oceanism, with animated wallpapers, breathing beacons, signature lamp effects, symmetric light bands and instant smooth theme switching.",
   "license": "MIT",
   "author": "wu1234123",
   "homepage": "https://github.com/wu1234123/dsh-plugin-mecha-theme#readme",
@@ -17,7 +17,9 @@
     "dsh",
     "dsh-plugin",
     "theme",
-    "mecha"
+    "mecha",
+    "ocean",
+    "wallpaper"
   ],
   "type": "module",
   "exports": {

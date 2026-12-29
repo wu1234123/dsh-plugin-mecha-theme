@@ -10,6 +10,60 @@ window.__ModuleLoader__.load({
     const STORAGE_KEY = 'dsh-mecha-theme.previous';
     const PANEL_ID = 'mecha-preset-panel';
     const BUILTIN_PREFS = ['light', 'dark', 'system'];
+    // One permanent pair of switches governs every entrance-capable theme.
+    // Adding a future ceremony only registers its player; the HUD never grows
+    // another set of entrance buttons.
+    const ENTRANCE_MASTER_KEYS = {
+      disabled: 'dsh-mecha-theme.entrance.disabled',
+      loop: 'dsh-mecha-theme.entrance.loop',
+    };
+    const CRYO_ENTRANCE_KEYS = { ...ENTRANCE_MASTER_KEYS, lastDate: 'dsh-mecha-theme.cryo-entrance.last-date' };
+    const OCEAN_ENTRANCE_KEYS = { ...ENTRANCE_MASTER_KEYS, lastDate: 'dsh-mecha-theme.ocean-entrance.last-date' };
+    const EMBER_ENTRANCE_KEYS = { ...ENTRANCE_MASTER_KEYS, lastDate: 'dsh-mecha-theme.ember-entrance.last-date' };
+    const RHEIN_ENTRANCE_KEYS = { ...ENTRANCE_MASTER_KEYS, lastDate: 'dsh-mecha-theme.rhein-entrance.last-date' };
+    const DREAM_ENTRANCE_KEYS = { ...ENTRANCE_MASTER_KEYS, lastDate: 'dsh-mecha-theme.dream-entrance.last-date' };
+    const FUTURE_ENTRANCE_KEYS = { ...ENTRANCE_MASTER_KEYS, lastDate: 'dsh-mecha-theme.future-entrance.last-date' };
+    const SYNTH_ENTRANCE_KEYS = { ...ENTRANCE_MASTER_KEYS, lastDate: 'dsh-mecha-theme.synth-entrance.last-date' };
+    // Every beat of the entrance ceremony is stretched uniformly by 30%.
+    const CRYO_ENTRANCE_TIME_SCALE = 1.3;
+    const stretchCryoTime = (ms) => Math.round(ms * CRYO_ENTRANCE_TIME_SCALE);
+    const CRYO_ENTRANCE_TOTAL_MS = stretchCryoTime(4800); // 6240ms
+    const CRYO_ENTRANCE_SURGE_AT_MS = stretchCryoTime(1620); // 2106ms
+    const CRYO_ENTRANCE_SURGE_OFF_MS = stretchCryoTime(3480); // 4524ms
+    const CRYO_ENTRANCE_CLEANUP_MS = stretchCryoTime(5200); // 6760ms
+    const OCEAN_ENTRANCE_TOTAL_MS = 6000;
+    // The real tide-jelly lamp answers while the ceremony's water veil is
+    // dissolving, so its bright bell swell greets the freshly revealed theme.
+    const OCEAN_ENTRANCE_SURGE_AT_MS = 3600;
+    const OCEAN_ENTRANCE_SURGE_OFF_MS = 6300;
+    const OCEAN_ENTRANCE_CLEANUP_MS = 6500;
+    // The overlay fades over its final 10%; the hard cleanup is the safety net.
+    const EMBER_ENTRANCE_TOTAL_MS = 7200;
+    const EMBER_ENTRANCE_CLEANUP_MS = 7400;
+    // RHEINMETALL // GATE LOCK: 0-1344ms gates close, 1500-4500ms dark-gold
+    // title breathes, 4550-6200ms lock disc turns one full revolution, then
+    // 6216-7980ms gates part. Hard cleanup remains the safety net.
+    const RHEIN_ENTRANCE_TOTAL_MS = 8400;
+    const RHEIN_ENTRANCE_CLEANUP_MS = 8600;
+    // AI DREAM // ONEIRIC SYNTHESIS: the neural rosette blooms out of an ink
+    // blue dreamfield, the luminous title breathes, then the veil is drawn
+    // back as the real dream-iris lamp blooms beside it. Hard cleanup is a
+    // safety net for reduced-motion hosts or interrupted timers.
+    const DREAM_ENTRANCE_TOTAL_MS = 7600;
+    const DREAM_ENTRANCE_SURGE_AT_MS = 5100;
+    const DREAM_ENTRANCE_SURGE_OFF_MS = 7600;
+    const DREAM_ENTRANCE_CLEANUP_MS = 7900;
+    // FUTURE // ORBITAL AEGIS BOOT: 0-1.7s gantry rings unfold and the AEGIS
+    // core head compiles; 1.6-5.4s the chrome-cyan title holds while scanlines
+    // and orbit ticks sweep; 5.4-7s the holo field wipes away to the live UI.
+    const FUTURE_ENTRANCE_TOTAL_MS = 7000;
+    const FUTURE_ENTRANCE_CLEANUP_MS = 7300;
+    // SYNTH // THUNDER PROTOCOL: 0-1.2s stormfront lightning cracks the violet
+    // sky; 1-4.5s the glitching neon title holds under arcing branches;
+    // 4.5-7.2s a second thunder wave tears the title apart and fades out.
+    const SYNTH_ENTRANCE_TOTAL_MS = 7200;
+    const SYNTH_ENTRANCE_CLEANUP_MS = 7600;
+    const EMPTY_ENTRANCE_STATE = Object.freeze({ disabled: false, loop: false, locked: false });
 
     const alpha = (rgb, a) => `rgb(${rgb} / ${a})`;
     const mix = (hex, pct) => `color-mix(in srgb, ${hex} ${pct}%, transparent)`;
@@ -127,7 +181,24 @@ window.__ModuleLoader__.load({
       swatches: ['#3d8bff', '#6b7cff', '#eef6ff'],
     };
 
-    const ACTIVE_PRESETS = [CRYO, EMBER, SYNTH, RHEINMETALL, FUTURE, OCEAN];
+    const DREAM = {
+      value: 'dream', themeId: 'mecha-dream', index: '07', code: 'DREAM', en: 'AI Dream',
+      accent: '#68f5d0', accentHover: '#b6ffe9', accent2: '#ffae7a', hot: '#ff7ad4',
+      accentRgb: '104 245 208', accent2Rgb: '255 174 122', hotRgb: '255 122 212',
+      bg0: '#080b17', bg1: '#0d1122', bg2: '#141a33', bg3: '#1d2545', overlay: '#283058',
+      bgRgb: '8 11 23', bg2Rgb: '20 26 51',
+      text: '#f7f3ff', text2: '#d9d1f2', text3: '#ada6ce', textMuted: '#817ca4', textDim: '#48456c',
+      ink: '#06101a', green: '#68f5d0', red: '#ff7d9e', amber: '#ffc88e', violet: '#c8a9ff',
+      border1: 'rgba(138,240,220,0.09)', border2: 'rgba(142,222,220,0.16)',
+      border3: 'rgba(150,225,222,0.28)', border4: 'rgba(170,242,232,0.48)',
+      codeBg: '#070a15', codeBanner: '#10162b', codeInline: '#1c2342',
+      codeSel: '#2a325e', codeUnsel: '#0b0f20', codePlaceholder: '#151b35',
+      codeTag: '#1a2240', codeCitation: '#171e3a',
+      scroll1: '#1a2142', scroll2: '#303c69', scrollHover1: '#2a355f', scrollHover2: '#41508a',
+      swatches: ['#68f5d0', '#ffae7a', '#ff7ad4'],
+    };
+
+    const ACTIVE_PRESETS = [CRYO, EMBER, SYNTH, RHEINMETALL, FUTURE, OCEAN, DREAM];
     const PRESET_LIST = [...ACTIVE_PRESETS, NEUTRAL];
     const PRESET_BY_KEY = Object.fromEntries(PRESET_LIST.map((p) => [p.value, p]));
 
@@ -285,6 +356,18 @@ window.__ModuleLoader__.load({
       'dock.status.readonly': '只读',
       'dock.status.unavailable': '配置不可用',
       'dock.status.error': '保存失败',
+      'dock.entrance': '入场动画',
+      'dock.entrance.statusDaily': '每日首次',
+      'dock.entrance.statusLoop': '无限连播',
+      'dock.entrance.statusOff': '已关闭',
+      'dock.entrance.enabledBtn': '入场动画 · 开',
+      'dock.entrance.disabledBtn': '入场动画 · 关',
+      'dock.entrance.loopOffBtn': '无限连播 · 关',
+      'dock.entrance.loopOnBtn': '无限连播 · 开',
+      'dock.entrance.toggleOnTitle': '每天首次切换到带入场动画的主题时播放；所有主题共用这一个总开关，点击可一次性关闭',
+      'dock.entrance.toggleOffTitle': '全部主题的入场动画已关闭，点击重新开启并重置所有主题的当日首次名额',
+      'dock.entrance.loopOffTitle': '开启后每次切换到带入场动画的主题都会播放，方便测试',
+      'dock.entrance.loopOnTitle': '无限连播已开启：所有主题的入场动画都会重复播放，点击关闭',
       'preset.cryo': '极寒协议',
       'preset.cryo.tag': '枪灰金属 · 冰蓝神经回路',
       'preset.ember': '熔金协议',
@@ -297,11 +380,13 @@ window.__ModuleLoader__.load({
       'preset.future.tag': '亮白外甲 · 苍蓝动力',
       'preset.ocean': '海洋主义',
       'preset.ocean.tag': '钴蓝深渊 · 冰蓝潮汐',
+      'preset.dream': 'AI之梦',
+      'preset.dream.tag': '极光薄荷 · 神经虹膜',
       'preset.off': '原厂外观',
       'preset.off.tag': '解除涂装 · 恢复原厂主题',
       'settings.title': '机甲主题 · 预设涂装',
       'settings.description': '为界面加载未来机械涂装：金属底材、战术网格、环绕流光与呼吸灯。每套涂装都有独立配色与动态节奏，选择即生效并自动记住你的预设。',
-      'settings.badge': 'PRESET ENGINE · 6 UNITS',
+      'settings.badge': 'PRESET ENGINE · 7 UNITS',
       'settings.select': '应用预设',
       'settings.status.ready': '预设已同步',
       'settings.status.syncing': '正在保存预设…',
@@ -325,6 +410,18 @@ window.__ModuleLoader__.load({
       'dock.status.readonly': 'READ ONLY',
       'dock.status.unavailable': 'UNAVAILABLE',
       'dock.status.error': 'SAVE FAILED',
+      'dock.entrance': 'ENTRANCE FX',
+      'dock.entrance.statusDaily': 'ONCE / DAY',
+      'dock.entrance.statusLoop': 'LOOP ON',
+      'dock.entrance.statusOff': 'OFF',
+      'dock.entrance.enabledBtn': 'Entrance · ON',
+      'dock.entrance.disabledBtn': 'Entrance · OFF',
+      'dock.entrance.loopOffBtn': 'Loop · OFF',
+      'dock.entrance.loopOnBtn': 'Loop · ON',
+      'dock.entrance.toggleOnTitle': 'Plays each theme’s entrance on the first switch of the day. One master switch governs every theme; click to disable all of them.',
+      'dock.entrance.toggleOffTitle': 'All entrance animations are disabled. Click to re-enable and re-arm today’s first entrance for every theme.',
+      'dock.entrance.loopOffTitle': 'When enabled, every switch to an entrance-capable theme plays its entrance animation for easy testing.',
+      'dock.entrance.loopOnTitle': 'Infinite replay is on: every entrance-capable theme replays its entrance. Click to turn off.',
       'preset.cryo': 'Cryo Protocol',
       'preset.cryo.tag': 'Gunmetal · Ice-blue circuitry',
       'preset.ember': 'Ember Protocol',
@@ -337,11 +434,13 @@ window.__ModuleLoader__.load({
       'preset.future.tag': 'Bright-white armor · Azure kinetics',
       'preset.ocean': 'Oceanism',
       'preset.ocean.tag': 'Cobalt abyss · Ice-blue tide',
+      'preset.dream': 'AI Dream',
+      'preset.dream.tag': 'Aurora mint · Neural iris',
       'preset.off': 'Stock Appearance',
       'preset.off.tag': 'Remove skin · Restore stock theme',
       'settings.title': 'Mecha Theme · Paint Presets',
       'settings.description': 'Load a futuristic mecha finish: metal plating, tactical grid, flowing perimeter light and a breathing beacon. Each preset has its own palette and motion cadence; changes apply instantly and are remembered.',
-      'settings.badge': 'PRESET ENGINE · 6 UNITS',
+      'settings.badge': 'PRESET ENGINE · 7 UNITS',
       'settings.select': 'Apply preset',
       'settings.status.ready': 'Preset synced',
       'settings.status.syncing': 'Saving preset…',
@@ -3698,16 +3797,2880 @@ html[data-mecha-theme] .mecha-trigger__mark {
 .mecha-settings__status[data-state="loading"] i { background: rgb(var(--ui-accent)); box-shadow: 0 0 6px rgb(var(--ui-accent) / 0.7); animation: mecha-pulse 1.2s ease-in-out infinite; }
 .mecha-settings__code { white-space: nowrap; color: rgb(var(--ui-accent) / 0.72); }
 
-/* Cross-fade finish switches without snapping every surface at once. */
-::view-transition-old(root),
-::view-transition-new(root) { mix-blend-mode: normal !important; }
-::view-transition-old(root) { opacity: 1 !important; animation: none !important; }
-::view-transition-new(root) {
-  animation: mecha-switch-in 260ms cubic-bezier(0.22, 0.61, 0.36, 1) both !important;
+/* Compositor-only finish switch: commit the new theme immediately and cover
+   the cut with one target-tinted veil + diagonal sweep. Unlike View
+   Transitions this never snapshots the page, so animated SVGs never freeze
+   for a cross-fade and rapid clicks simply restart the same light layer. */
+.mecha-switch-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  pointer-events: none;
+  overflow: hidden;
+  contain: strict;
+  background:
+    radial-gradient(115% 95% at 50% 42%,
+      rgb(var(--switch-accent2-rgb, 112 172 255) / 0.30) 0%,
+      rgb(var(--switch-accent-rgb, 90 150 255) / 0.28) 30%,
+      rgb(var(--switch-bg-rgb, 8 14 28) / 0.94) 68%,
+      rgb(var(--switch-bg-rgb, 8 14 28) / 0.985) 100%);
+  opacity: 0;
+  transform: translateZ(0);
+  animation: mecha-switch-veil-out 380ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  will-change: opacity;
 }
-@keyframes mecha-switch-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
+.mecha-switch-veil::before {
+  content: '';
+  position: absolute;
+  top: -24%;
+  bottom: -24%;
+  left: 0;
+  width: min(34vw, 460px);
+  background: linear-gradient(90deg, transparent 0%,
+    rgb(var(--switch-accent-rgb, 120 180 255) / 0.22) 26%,
+    rgba(255, 255, 255, 0.34) 50%,
+    rgb(var(--switch-accent2-rgb, 140 190 255) / 0.22) 74%, transparent 100%);
+  transform: translate3d(-55vw, 0, 0) skewX(-16deg);
+  animation: mecha-switch-sweep 460ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+.mecha-switch-veil::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent,
+    rgb(var(--switch-accent-rgb, 120 180 255) / 0.9) 24%,
+    rgba(255, 255, 255, 0.75) 50%,
+    rgb(var(--switch-accent2-rgb, 140 190 255) / 0.9) 76%, transparent);
+  opacity: 0.85;
+  animation: mecha-switch-seam 380ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+@keyframes mecha-switch-veil-out {
+  0% { opacity: 0.94; }
+  30% { opacity: 0.62; }
+  100% { opacity: 0; }
+}
+@keyframes mecha-switch-sweep {
+  0% { transform: translate3d(-55vw, 0, 0) skewX(-16deg); opacity: 0; }
+  14% { opacity: 0.95; }
+  78% { opacity: 0.75; }
+  100% { transform: translate3d(128vw, 0, 0) skewX(-16deg); opacity: 0; }
+}
+@keyframes mecha-switch-seam {
+  0% { transform: translate3d(0, 0, 0); opacity: 0.9; }
+  100% { transform: translate3d(0, 100vh, 0); opacity: 0; }
+}
+
+/* CRYO // FIRST DESCENT: daily opening ceremony. Wind rushes toward the
+   viewer, the blue protocol title emerges, then every armor circuit flashes
+   once while the title dissolves. */
+.mecha-cryo-entrance {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483200;
+  overflow: hidden;
+  pointer-events: auto;
+  cursor: progress;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  color: #6bcbff;
+  font-family: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+  animation: mecha-cryo-entrance-out 6240ms linear both;
+  will-change: opacity;
+}
+.mecha-cryo-entrance__flash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(64% 62% at 50% 46%, rgb(224 248 255 / 0.80) 0%, rgb(118 211 255 / 0.48) 34%, rgb(56 147 235 / 0.22) 58%, transparent 78%);
+  opacity: 0;
+  animation: mecha-cryo-entrance-flash 728ms cubic-bezier(0.2, 0.65, 0.3, 1) both;
+  will-change: opacity;
+}
+.mecha-cryo-entrance__vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(74% 70% at 50% 46%, rgb(13 55 96 / 0.06) 0%, rgb(4 20 38 / 0.26) 55%, rgb(1 7 16 / 0.88) 100%),
+    linear-gradient(180deg, rgb(2 11 24 / 0.52) 0%, transparent 24%, transparent 68%, rgb(1 6 14 / 0.84) 100%);
+}
+.mecha-cryo-entrance__vignette::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(44% 38% at 7% 5%, rgb(156 232 255 / 0.20), transparent 72%),
+    radial-gradient(42% 38% at 93% 95%, rgb(118 207 255 / 0.17), transparent 72%),
+    linear-gradient(90deg, rgb(24 93 146 / 0.18), transparent 12%, transparent 88%, rgb(24 93 146 / 0.18));
+}
+.mecha-cryo-entrance__gale {
+  position: absolute;
+  left: -30%;
+  width: 160%;
+  height: 25%;
+  pointer-events: none;
+  opacity: 0;
+  background: repeating-linear-gradient(94deg, transparent 0 15px, rgb(205 244 255 / 0.36) 16px, rgb(123 213 255 / 0.16) 19px, transparent 21px 38px);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+  will-change: transform, opacity;
+}
+.mecha-cryo-entrance__gale--a {
+  top: 10%;
+  animation: mecha-cryo-gale-a 2158ms cubic-bezier(0.16, 0.62, 0.28, 1) 52ms both;
+}
+.mecha-cryo-entrance__gale--b {
+  top: 56%;
+  height: 29%;
+  background: repeating-linear-gradient(84deg, transparent 0 19px, rgb(191 236 255 / 0.32) 20px, rgb(76 183 255 / 0.15) 23px, transparent 25px 44px);
+  animation: mecha-cryo-gale-b 2288ms cubic-bezier(0.16, 0.62, 0.28, 1) 195ms both;
+}
+@keyframes mecha-cryo-gale-a {
+  0% { transform: translate3d(-55%, 0, 0) skewX(-9deg) scaleY(0.64); opacity: 0; }
+  18% { opacity: 0.34; }
+  64% { opacity: 0.24; }
+  100% { transform: translate3d(55%, 0, 0) skewX(-9deg) scaleY(1.25); opacity: 0; }
+}
+@keyframes mecha-cryo-gale-b {
+  0% { transform: translate3d(55%, 0, 0) skewX(7deg) scaleY(0.7); opacity: 0; }
+  20% { opacity: 0.28; }
+  66% { opacity: 0.18; }
+  100% { transform: translate3d(-55%, 0, 0) skewX(7deg) scaleY(1.2); opacity: 0; }
+}
+.mecha-cryo-entrance__wind { position: absolute; inset: 0; pointer-events: none; }
+.mecha-cryo-entrance__wind > svg { display: block; width: 100%; height: 100%; }
+.mecha-cryo-entrance__corners { position: absolute; inset: 0; pointer-events: none; }
+.mecha-cryo-entrance__corners > svg { display: block; width: 100%; height: 100%; }
+.cryo-corner {
+  opacity: 0;
+  animation: mecha-cryo-corner-fade 6240ms linear both;
+  will-change: opacity;
+}
+.cryo-corner__draw {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: mecha-cryo-corner-draw var(--cryo-draw-dur, 1690ms) cubic-bezier(0.16, 0.66, 0.3, 1) var(--cryo-draw-delay, 0ms) both;
+}
+.cryo-corner__halo { stroke: rgb(39 149 255 / 0.30); stroke-width: 7.5; }
+.cryo-corner__core { stroke: rgb(230 250 255 / 0.94); stroke-width: 2; }
+.cryo-corner__branch { stroke: rgb(164 232 255 / 0.80); stroke-width: 1.35; }
+.cryo-corner__ring { stroke: rgb(105 203 255 / 0.62); stroke-width: 1.2; }
+.cryo-corner__arc { stroke: rgb(159 229 255 / 0.70); stroke-width: 1.4; }
+.cryo-corner__fan-halo { stroke: rgb(42 150 255 / 0.30); stroke-width: 7; }
+.cryo-corner__fan { stroke: rgb(189 239 255 / 0.72); stroke-width: 1.5; }
+.cryo-corner__gem {
+  fill: rgb(236 252 255 / 0.95);
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mecha-cryo-corner-gem 780ms ease-out var(--cryo-gem-delay, 0ms) both;
+}
+@keyframes mecha-cryo-corner-fade {
+  0%, 11% { opacity: 0; }
+  23% { opacity: 1; }
+  52% { opacity: 1; }
+  88%, 100% { opacity: 0; }
+}
+@keyframes mecha-cryo-corner-draw {
+  0% { stroke-dashoffset: 100; }
+  100% { stroke-dashoffset: 0; }
+}
+@keyframes mecha-cryo-corner-gem {
+  0% { opacity: 0; transform: scale(0.2) rotate(0deg); }
+  100% { opacity: 1; transform: scale(1) rotate(90deg); }
+}
+.cryo-wind__streak {
+  transform-box: view-box;
+  transform-origin: 800px 470px;
+  animation: mecha-cryo-wind-rush var(--cryo-dur, 1560ms) cubic-bezier(0.16, 0.64, 0.28, 1) var(--cryo-delay, 0ms) both;
+  will-change: transform, opacity;
+}
+.cryo-wind__line { fill: none; stroke-linecap: round; }
+.cryo-wind__line--white { stroke: rgb(244 253 255 / 0.96); }
+.cryo-wind__line--ice { stroke: rgb(178 236 255 / 0.86); }
+.cryo-wind__line--cyan { stroke: rgb(74 198 255 / 0.82); }
+.cryo-wind__line--blue { stroke: rgb(38 139 255 / 0.72); }
+@keyframes mecha-cryo-wind-rush {
+  0% { transform: rotate(var(--cryo-angle, 0deg)) scale(0.08); opacity: 0; }
+  12% { opacity: var(--cryo-opacity, 0.8); }
+  68% { opacity: var(--cryo-opacity, 0.8); }
+  100% { transform: rotate(calc(var(--cryo-angle, 0deg) + var(--cryo-spin, 0deg))) scale(var(--cryo-scale, 2.8)); opacity: 0; }
+}
+.cryo-wind__flake {
+  transform-box: view-box;
+  transform-origin: 800px 470px;
+  animation: mecha-cryo-wind-flake var(--cryo-dur, 1560ms) cubic-bezier(0.2, 0.62, 0.3, 1) var(--cryo-delay, 0ms) both;
+  will-change: transform, opacity;
+}
+@keyframes mecha-cryo-wind-flake {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0; }
+  14% { opacity: var(--cryo-opacity, 0.85); }
+  68% { opacity: var(--cryo-opacity, 0.85); }
+  100% { transform: translate3d(var(--cryo-dx, 0px), var(--cryo-dy, 0px), 0) rotate(var(--cryo-rot, 90deg)); opacity: 0; }
+}
+.mecha-cryo-entrance__title {
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+  width: min(92vw, 1180px);
+  text-align: center;
+  pointer-events: none;
+  transform: translate3d(-50%, -50%, 0);
+  will-change: transform, opacity;
+  animation: mecha-cryo-title 6240ms linear both;
+}
+.mecha-cryo-entrance__eyebrow {
+  display: block;
+  padding-left: 0.44em;
+  font-family: "Cascadia Mono", "Consolas", "Bahnschrift", monospace;
+  font-size: clamp(10px, 1vw, 14px);
+  letter-spacing: 0.44em;
+  color: rgb(160 228 255 / 0.82);
+  text-shadow: 0 0 14px rgb(61 180 255 / 0.55);
+}
+.mecha-cryo-entrance__main {
+  display: block;
+  padding-left: 0.15em;
+  font-size: clamp(76px, 8.6vw, 146px);
+  line-height: 1.02;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  color: #6bcbff;
+  text-shadow:
+    0 0 14px rgb(111 213 255 / 0.68),
+    0 0 46px rgb(47 155 255 / 0.56),
+    0 0 112px rgb(22 108 255 / 0.38),
+    0 2px 0 rgb(4 24 48 / 0.72);
+}
+.mecha-cryo-entrance__rule {
+  display: block;
+  width: min(44vw, 430px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(132 224 255 / 0.82) 28%, rgb(225 250 255 / 0.96) 50%, rgb(132 224 255 / 0.82) 72%, transparent);
+  box-shadow: 0 0 14px rgb(74 190 255 / 0.62);
+}
+.mecha-cryo-entrance__sub {
+  display: block;
+  padding-left: 0.46em;
+  font-family: "Cascadia Mono", "Consolas", "Bahnschrift", monospace;
+  font-size: clamp(11px, 1.15vw, 17px);
+  letter-spacing: 0.46em;
+  color: rgb(174 232 255 / 0.82);
+  text-shadow: 0 0 12px rgb(61 180 255 / 0.48);
+}
+.mecha-cryo-entrance__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@keyframes mecha-cryo-entrance-out {
+  0%, 86% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes mecha-cryo-entrance-flash {
+  0% { opacity: 0.78; }
+  100% { opacity: 0; }
+}
+@keyframes mecha-cryo-title {
+  0%, 11% { opacity: 0; transform: translate3d(-50%, calc(-50% + 22px), 0) scale(0.986); }
+  23% { opacity: 1; transform: translate3d(-50%, -50%, 0) scale(1); }
+  52% { opacity: 1; transform: translate3d(-50%, calc(-50% - 5px), 0) scale(1.012); }
+  88%, 100% { opacity: 0; transform: translate3d(-50%, calc(-50% - 17px), 0) scale(1.03); }
+}
+.mecha-cryo-surge-svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+  contain: strict;
+}
+html[data-cryo-entrance="surge"] .mecha-cryo-surge-svg {
+  opacity: 1;
+  animation: mecha-cryo-surge-envelope 2340ms cubic-bezier(0.25, 0.5, 0.4, 1) both;
+}
+.mecha-cryo-surge-svg path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 30 70;
+  stroke-dashoffset: 30;
+}
+.cryo-surge__halo { stroke: rgb(61 184 255 / 0.54); stroke-width: 6.4; }
+.cryo-surge__core { stroke: rgb(231 251 255 / 0.96); stroke-width: 1.9; }
+.cryo-surge__pair--fine .cryo-surge__halo { stroke-width: 4.9; }
+.cryo-surge__pair--dim .cryo-surge__halo { stroke-width: 4.4; }
+.cryo-surge__pair--groove .cryo-surge__halo { stroke-width: 7.2; }
+html[data-cryo-entrance="surge"] .cryo-surge__halo { animation: mecha-cryo-surge-halo 1846ms linear var(--surge-delay, 0ms) both; }
+html[data-cryo-entrance="surge"] .cryo-surge__core { animation: mecha-cryo-surge-core 1846ms linear var(--surge-delay, 0ms) both; }
+.cryo-surge__node { fill: rgb(232 252 255 / 0.96); opacity: 0; transform-box: fill-box; transform-origin: center; }
+html[data-cryo-entrance="surge"] .cryo-surge__node { animation: mecha-cryo-surge-node 1274ms ease-out var(--surge-delay, 78ms) both; }
+@keyframes mecha-cryo-surge-envelope {
+  0% { opacity: 0; }
+  7% { opacity: 1; }
+  78% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes mecha-cryo-surge-halo {
+  0% { stroke-dashoffset: 30; opacity: 0.35; }
+  40% { opacity: 0.88; }
+  100% { stroke-dashoffset: -70; opacity: 0.42; }
+}
+@keyframes mecha-cryo-surge-core {
+  0% { stroke-dashoffset: 30; opacity: 0; }
+  9% { opacity: 1; }
+  86% { opacity: 1; }
+  100% { stroke-dashoffset: -70; opacity: 0.8; }
+}
+@keyframes mecha-cryo-surge-node {
+  0% { opacity: 0; transform: scale(0.3); }
+  26% { opacity: 1; transform: scale(2); }
+  100% { opacity: 0; transform: scale(1); }
+}
+
+/* OCEAN // ABYSSAL DESCENT: daily opening ceremony. The view plunges beneath
+   a bioluminescent tide: a slowly turning spiral current, expanding sonar
+   rings, rising bubbles, gliding mantas, drifting jellyfish, rolling waves
+   and a water-wrought title that dissolves while the real tide-jelly lamp
+   answers with a bright pulse. */
+.mecha-ocean-entrance {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483200;
+  overflow: hidden;
+  pointer-events: auto;
+  cursor: progress;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  color: #8fd8ff;
+  font-family: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+  animation: mecha-ocean-entrance-out 6000ms linear both;
+  will-change: opacity;
+}
+@keyframes mecha-ocean-entrance-out {
+  0%, 86% { opacity: 1; }
+100% { opacity: 0; }
+}
+.mecha-ocean-entrance__depth {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(92% 72% at 50% 18%, rgb(42 118 255 / 0.38) 0%, rgb(18 63 172 / 0.24) 38%, transparent 70%),
+    linear-gradient(180deg, rgb(4 19 52 / 0.80) 0%, rgb(3 15 44 / 0.56) 30%, rgb(2 11 34 / 0.66) 63%, rgb(1 7 22 / 0.94) 100%);
+  animation: mecha-ocean-depth-in 1400ms cubic-bezier(0.2, 0.65, 0.3, 1) both;
+  will-change: opacity;
+}
+@keyframes mecha-ocean-depth-in {
+  0% { opacity: 0; }
+100% { opacity: 1; }
+}
+.mecha-ocean-entrance__surface {
+  position: absolute;
+  left: 50%;
+  top: -26%;
+  width: 116%;
+  height: 62%;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 50%, rgb(192 240 255 / 0.76) 0%, rgb(98 192 255 / 0.40) 26%, rgb(42 112 244 / 0.17) 50%, transparent 72%);
+  opacity: 0;
+  transform: translate3d(-50%, 0, 0);
+  animation: mecha-ocean-surface 1700ms cubic-bezier(0.2, 0.65, 0.3, 1) both;
+  will-change: transform, opacity;
+}
+@keyframes mecha-ocean-surface {
+  0% { opacity: 0; transform: translate3d(-50%, -8%, 0) scale(0.88); }
+  18% { opacity: 1; }
+100% { opacity: 0; transform: translate3d(-50%, 4%, 0) scale(1.12); }
+}
+.mecha-ocean-entrance__flash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(72% 68% at 50% 42%, rgb(112 205 255 / 0.62) 0%, rgb(40 108 236 / 0.30) 38%, transparent 72%);
+  opacity: 0;
+  animation: mecha-ocean-flash 900ms cubic-bezier(0.2, 0.65, 0.3, 1) both;
+  will-change: opacity;
+}
+@keyframes mecha-ocean-flash {
+  0% { opacity: 0.86; }
+100% { opacity: 0; }
+}
+.mecha-ocean-entrance__shafts {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(107deg, transparent 0 68px, rgb(120 211 255 / 0.11) 72px, transparent 88px 128px, rgb(82 179 255 / 0.07) 132px, transparent 156px 220px);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgb(0 0 0 / 0.72) 28%, rgb(0 0 0 / 0.22) 62%, transparent 88%);
+  mask-image: linear-gradient(180deg, #000 0%, rgb(0 0 0 / 0.72) 28%, rgb(0 0 0 / 0.22) 62%, transparent 88%);
+  opacity: 0;
+  animation: mecha-ocean-shafts-in 6000ms cubic-bezier(0.2, 0.6, 0.3, 1) both;
+  will-change: transform, opacity;
+}
+@keyframes mecha-ocean-shafts-in {
+  0% { opacity: 0; transform: translate3d(-4%, -2%, 0) scale(1.04); }
+  14% { opacity: 1; }
+  58% { opacity: 0.8; }
+  86%, 100% { opacity: 0; transform: translate3d(4%, 1%, 0) scale(1); }
+}
+.mecha-ocean-entrance__vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 27% at 50% 45%, rgb(2 13 44 / 0.48) 0%, rgb(2 13 44 / 0.2) 56%, transparent 78%),
+    radial-gradient(78% 72% at 50% 46%, transparent 32%, rgb(1 7 20 / 0.42) 76%, rgb(0 4 14 / 0.8) 100%);
+}
+.mecha-ocean-entrance__vortex {
+  position: absolute;
+  inset: -6%;
+  pointer-events: none;
+  opacity: 0;
+  animation: mecha-ocean-vortex-life 6000ms linear both;
+}
+.mecha-ocean-entrance__vortex > svg { display: block; width: 100%; height: 100%; }
+@keyframes mecha-ocean-vortex-life {
+  0% { opacity: 0; }
+  11% { opacity: 0.86; }
+  26% { opacity: 1; }
+  60% { opacity: 0.7; }
+  86%, 100% { opacity: 0; }
+}
+.ocean-vortex__spin {
+  transform-box: view-box;
+  transform-origin: 800px 480px;
+  animation: mecha-ocean-vortex-spin 24s linear infinite;
+  will-change: transform;
+}
+@keyframes mecha-ocean-vortex-spin {
+  0% { transform: rotate(0deg); }
+100% { transform: rotate(360deg); }
+}
+.ocean-vortex__halo { fill: none; stroke: rgb(61 139 255 / 0.18); stroke-width: 11; stroke-linecap: round; stroke-linejoin: round; }
+.ocean-vortex__core { fill: none; stroke: rgb(135 213 255 / 0.44); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.ocean-vortex__fine { fill: none; stroke: rgb(112 200 255 / 0.28); stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 2 14; }
+.ocean-vortex__node {
+  fill: rgb(225 247 255 / 0.9);
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mecha-ocean-vortex-node 2200ms ease-in-out var(--nd, 0ms) both;
+}
+@keyframes mecha-ocean-vortex-node {
+  0% { opacity: 0; transform: scale(0.35); }
+  30% { opacity: 0.95; transform: scale(1.25); }
+100% { opacity: 0; transform: scale(0.7); }
+}
+.ocean-ripple {
+  fill: none;
+  stroke: rgb(125 211 255 / 0.46);
+  stroke-width: 1.6;
+  vector-effect: non-scaling-stroke;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mecha-ocean-ripple 2900ms cubic-bezier(0.16, 0.6, 0.24, 1) var(--rd, 0ms) both;
+}
+@keyframes mecha-ocean-ripple {
+  0% { opacity: 0; transform: scale(0.1); }
+  14% { opacity: 0.82; }
+  55% { opacity: 0.48; }
+100% { opacity: 0; transform: scale(1.16); }
+}
+.mecha-ocean-entrance__waves {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.mecha-ocean-entrance__waves > svg { display: block; width: 100%; height: 100%; }
+.ocean-wave-layer {
+  animation: mecha-ocean-wave-rise 6000ms cubic-bezier(0.2, 0.65, 0.25, 1) var(--wave-delay, 0ms) both;
+  will-change: transform, opacity;
+}
+@keyframes mecha-ocean-wave-rise {
+  0% { opacity: 0; transform: translate3d(0, 230px, 0); }
+  14% { opacity: 1; }
+  28% { opacity: 1; transform: translate3d(-16px, -6px, 0); }
+  52% { opacity: 0.95; transform: translate3d(12px, -16px, 0); }
+  76% { opacity: 0.86; transform: translate3d(-8px, 0, 0); }
+  86% { opacity: 0.7; }
+100% { opacity: 0; transform: translate3d(10px, 64px, 0); }
+}
+.ocean-wave__foam, .ocean-wave__foam-halo {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: mecha-ocean-foam-draw 1700ms cubic-bezier(0.16, 0.68, 0.26, 1) var(--foam-delay, 520ms) both;
+}
+.ocean-wave__foam-halo { stroke-width: 8; stroke: rgb(92 185 255 / 0.16); }
+.ocean-wave__foam { stroke-width: 1.8; stroke: rgb(188 235 255 / 0.72); }
+@keyframes mecha-ocean-foam-draw {
+  0% { stroke-dashoffset: 100; }
+100% { stroke-dashoffset: 0; }
+}
+.mecha-ocean-entrance__bubbles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.ocean-bubble {
+  position: absolute;
+  left: var(--x, 50%);
+  bottom: -40px;
+  width: var(--s, 6px);
+  height: var(--s, 6px);
+  border-radius: 50%;
+  border: 1px solid rgb(169 230 255 / 0.48);
+  background: radial-gradient(circle at 32% 30%, rgb(235 250 255 / 0.92), rgb(122 215 255 / 0.26) 42%, rgb(50 140 255 / 0.08) 68%, transparent 74%);
+  box-shadow: inset 0 0 5px rgb(130 220 255 / 0.35);
+  opacity: 0;
+  animation: mecha-ocean-bubble-rise var(--dur, 3600ms) linear var(--delay, 0ms) both;
+  will-change: transform, opacity;
+}
+@keyframes mecha-ocean-bubble-rise {
+  0% { opacity: 0; transform: translate3d(0, 0, 0) scale(0.55); }
+  9% { opacity: 0.85; }
+  72% { opacity: 0.66; }
+100% { opacity: 0; transform: translate3d(var(--drift, 0px), -112vh, 0) scale(1.16); }
+}
+.mecha-ocean-entrance__manta {
+  position: absolute;
+  top: 10.5%;
+  left: 0;
+  width: clamp(220px, 26vw, 408px);
+  opacity: 0;
+  pointer-events: none;
+  animation: mecha-ocean-manta-glide var(--manta-dur, 5400ms) cubic-bezier(0.24, 0.45, 0.32, 1) var(--manta-delay, 180ms) both;
+  will-change: transform, opacity;
+}
+.mecha-ocean-entrance__manta > svg { display: block; width: 100%; height: auto; overflow: visible; }
+.mecha-ocean-entrance__manta--small {
+  top: 24%;
+  width: clamp(104px, 12vw, 176px);
+  --manta-delay: 880ms;
+  --manta-dur: 4900ms;
+}
+@keyframes mecha-ocean-manta-glide {
+  0% { opacity: 0; transform: translate3d(-30vw, 34px, 0) rotate(-10deg) scale(0.9); }
+  8%, 78% { opacity: 0.94; }
+  50% { transform: translate3d(46vw, -12px, 0) rotate(-3deg) scale(1); }
+100% { opacity: 0; transform: translate3d(126vw, -36px, 0) rotate(5deg) scale(1.04); }
+}
+.ocean-manta__wings {
+  transform-box: view-box;
+  transform-origin: 180px 112px;
+  animation: mecha-ocean-manta-flap 1500ms ease-in-out infinite alternate;
+}
+@keyframes mecha-ocean-manta-flap {
+  0% { transform: translateY(4px) scaleY(0.92); }
+100% { transform: translateY(-5px) scaleY(1.04); }
+}
+.ocean-manta__halo { fill: rgb(92 186 255 / 0.08); stroke: rgb(122 215 255 / 0.22); stroke-width: 8; stroke-linejoin: round; }
+.ocean-manta__body { stroke: rgb(187 234 255 / 0.72); stroke-width: 1.6; stroke-linejoin: round; }
+.ocean-manta__vein { fill: none; stroke: rgb(196 236 255 / 0.36); stroke-width: 1.15; stroke-linecap: round; }
+.ocean-manta__rim { fill: none; stroke: rgb(234 250 255 / 0.68); stroke-width: 1.6; stroke-linecap: round; }
+.ocean-manta__cephalic { fill: rgb(113 199 255 / 0.5); stroke: rgb(203 238 255 / 0.6); stroke-width: 1.2; stroke-linejoin: round; }
+.ocean-manta__tail { fill: rgb(150 218 255 / 0.48); }
+.ocean-manta__eye { fill: #f1fbff; opacity: 0.85; }
+.ocean-manta__spark { fill: none; stroke: rgb(203 240 255 / 0.6); stroke-width: 1.3; stroke-linecap: round; }
+.mecha-ocean-entrance__jelly {
+  position: absolute;
+  width: clamp(128px, 15vw, 222px);
+  opacity: 0;
+  pointer-events: none;
+  animation: mecha-ocean-jelly-life 6000ms ease-in-out var(--jelly-delay, 0ms) both;
+  will-change: transform, opacity;
+}
+.mecha-ocean-entrance__jelly > svg { display: block; width: 100%; height: auto; overflow: visible; }
+.mecha-ocean-entrance__jelly--left { left: 4.2%; top: 29%; --jelly-delay: 160ms; }
+.mecha-ocean-entrance__jelly--right { right: 4%; top: 9%; width: clamp(108px, 12.5vw, 184px); --jelly-delay: 420ms; }
+@keyframes mecha-ocean-jelly-life {
+  0% { opacity: 0; transform: translate3d(0, 46px, 0) scale(0.93); }
+  14% { opacity: 0.88; }
+  28% { opacity: 0.90; transform: translate3d(12px, -16px, 0) scale(1); }
+  55% { opacity: 0.72; transform: translate3d(-8px, -46px, 0) scale(1.03); }
+  76% { opacity: 0.50; transform: translate3d(9px, -74px, 0) scale(1.06); }
+  86% { opacity: 0; transform: translate3d(13px, -96px, 0) scale(1.08); }
+100% { opacity: 0; transform: translate3d(13px, -100px, 0) scale(1.08); }
+}
+.ocean-jelly__bell {
+  transform-box: view-box;
+  transform-origin: 110px 136px;
+  animation: mecha-ocean-jelly-bell 2500ms ease-in-out infinite alternate;
+}
+@keyframes mecha-ocean-jelly-bell {
+  0% { transform: scale(0.97, 0.94); }
+100% { transform: scale(1.02, 1.04); }
+}
+.ocean-jelly__tentacles {
+  transform-box: view-box;
+  transform-origin: 110px 138px;
+  animation: mecha-ocean-jelly-sway-a 2800ms ease-in-out infinite alternate;
+}
+.ocean-jelly__arms {
+  transform-box: view-box;
+  transform-origin: 110px 136px;
+  animation: mecha-ocean-jelly-sway-b 2300ms ease-in-out infinite alternate;
+}
+@keyframes mecha-ocean-jelly-sway-a {
+  0% { transform: rotate(-2.4deg); }
+100% { transform: rotate(2.4deg); }
+}
+@keyframes mecha-ocean-jelly-sway-b {
+  0% { transform: rotate(2deg); }
+100% { transform: rotate(-2deg); }
+}
+.ocean-jelly__glow { opacity: 0.78; }
+.ocean-jelly__body { stroke: rgb(206 241 255 / 0.7); stroke-width: 1.8; stroke-linejoin: round; }
+.ocean-jelly__halo { fill: none; stroke: rgb(122 216 255 / 0.24); stroke-width: 8; stroke-linejoin: round; }
+.ocean-jelly__rib { fill: none; stroke: rgb(184 232 255 / 0.34); stroke-width: 1.2; stroke-linecap: round; }
+.ocean-jelly__rim { fill: none; stroke: rgb(233 250 255 / 0.68); stroke-width: 1.7; stroke-linecap: round; }
+.ocean-jelly__spark { fill: rgb(230 248 255 / 0.82); }
+.ocean-jelly__tentacle { stroke-width: 1.9; stroke-linecap: round; opacity: 0.62; }
+.ocean-jelly__arm { stroke-width: 3.2; stroke-linecap: round; opacity: 0.5; }
+.mecha-ocean-entrance__title {
+  position: absolute;
+  left: 50%;
+  top: 43.5%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: min(92vw, 1140px);
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  animation: mecha-ocean-title-life 6000ms cubic-bezier(0.22, 0.55, 0.26, 1) both;
+  will-change: transform, opacity;
+}
+@keyframes mecha-ocean-title-life {
+  0% { opacity: 0; transform: translate3d(-50%, calc(-50% + 34px), 0); }
+  9% { opacity: 1; transform: translate3d(-50%, calc(-50% + 8px), 0); }
+  20% { opacity: 1; transform: translate3d(-50%, -50%, 0); }
+  58% { opacity: 1; transform: translate3d(-50%, calc(-50% - 5px), 0); }
+  76% { opacity: 1; transform: translate3d(-50%, calc(-50% - 10px), 0); }
+  86% { opacity: 0; transform: translate3d(-50%, calc(-50% - 24px), 0); }
+100% { opacity: 0; transform: translate3d(-50%, calc(-50% - 24px), 0); }
+}
+.mecha-ocean-entrance__eyebrow {
+  display: block;
+  padding-left: 0.42em;
+  font-family: "Cascadia Mono", "Consolas", "Bahnschrift", monospace;
+  font-size: clamp(10px, 1vw, 14px);
+  letter-spacing: 0.42em;
+  color: rgb(160 223 255 / 0.86);
+  text-shadow: 0 0 14px rgb(61 160 255 / 0.55);
+  opacity: 0;
+  animation: mecha-ocean-caption-in 1000ms cubic-bezier(0.16, 0.7, 0.24, 1) 140ms both;
+}
+.mecha-ocean-entrance__main {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: clamp(8px, 1.1vw, 20px);
+  font-size: clamp(78px, 10.6vw, 154px);
+  line-height: 1;
+  font-weight: 700;
+}
+.ocean-title__char {
+  display: inline-block;
+  opacity: 0;
+  animation: mecha-ocean-char-rise 1000ms cubic-bezier(0.16, 0.72, 0.24, 1) calc(300ms + var(--i, 0) * 96ms) both;
+  will-change: transform, opacity;
+}
+.ocean-title__ink {
+  display: block;
+  padding: 0.02em 0.02em 0.1em;
+  background: linear-gradient(180deg, #f2fcff 0%, #c6ecff 24%, #7fd2ff 54%, #4b9cff 80%, #2a61d8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 16px rgb(100 195 255 / 0.48)) drop-shadow(0 12px 26px rgb(6 28 96 / 0.55));
+  animation: mecha-ocean-char-bob 3000ms ease-in-out calc(1380ms + var(--i, 0) * 130ms) infinite alternate;
+}
+@keyframes mecha-ocean-char-rise {
+  0% { opacity: 0; transform: translate3d(0, 0.48em, 0) scale(0.9) rotate(2.2deg); }
+  58% { opacity: 1; }
+100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
+}
+@keyframes mecha-ocean-char-bob {
+  0% { transform: translate3d(0, 0, 0); }
+100% { transform: translate3d(0, -5px, 0); }
+}
+.mecha-ocean-entrance__rule {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(46vw, 460px);
+  height: 14px;
+  opacity: 0;
+  animation: mecha-ocean-rule-in 1200ms cubic-bezier(0.16, 0.7, 0.26, 1) 660ms both;
+}
+.mecha-ocean-entrance__rule::before,
+.mecha-ocean-entrance__rule::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(122 211 255 / 0.75) 30%, rgb(214 246 255 / 0.94));
+  box-shadow: 0 0 10px rgb(64 163 255 / 0.45);
+}
+.mecha-ocean-entrance__rule::after {
+  background: linear-gradient(90deg, rgb(214 246 255 / 0.94), rgb(122 211 255 / 0.75) 70%, transparent);
+}
+.mecha-ocean-entrance__rule i {
+  width: 7px;
+  height: 7px;
+  margin: 0 13px;
+  transform: rotate(45deg);
+  background: #e2f7ff;
+  box-shadow: 0 0 12px #7ad7ff, 0 0 26px rgb(61 139 255 / 0.7);
+}
+@keyframes mecha-ocean-rule-in {
+  0% { opacity: 0; transform: scaleX(0.12); }
+100% { opacity: 1; transform: scaleX(1); }
+}
+.mecha-ocean-entrance__sub {
+  display: block;
+  padding-left: 0.46em;
+  font-family: "Cascadia Mono", "Consolas", "Bahnschrift", monospace;
+  font-size: clamp(11px, 1.15vw, 17px);
+  letter-spacing: 0.46em;
+  color: rgb(174 225 255 / 0.86);
+  text-shadow: 0 0 12px rgb(61 154 255 / 0.48);
+  opacity: 0;
+  animation: mecha-ocean-caption-in 1000ms cubic-bezier(0.16, 0.7, 0.24, 1) 820ms both;
+}
+@keyframes mecha-ocean-caption-in {
+  0% { opacity: 0; transform: translate3d(0, 12px, 0); }
+100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+.mecha-ocean-entrance__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+html[data-ocean-entrance="pulse"] .ocean-tide__aura { animation: mecha-ocean-pulse-aura 2200ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+html[data-ocean-entrance="pulse"] .ocean-tide__bell { animation: mecha-ocean-pulse-bell 2200ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+html[data-ocean-entrance="pulse"] .ocean-tide__ring--a { animation: mecha-ocean-pulse-ring 1800ms cubic-bezier(0.18, 0.7, 0.25, 1) 120ms both; }
+html[data-ocean-entrance="pulse"] .ocean-tide__ring--b { animation: mecha-ocean-pulse-ring 1800ms cubic-bezier(0.18, 0.7, 0.25, 1) 460ms both; }
+@keyframes mecha-ocean-pulse-aura {
+  0% { opacity: 0; transform: scale(0.72); }
+  20% { opacity: 0.95; transform: scale(1.14); }
+  52% { opacity: 0.72; transform: scale(1.42); }
+100% { opacity: 0; transform: scale(1.8); }
+}
+@keyframes mecha-ocean-pulse-bell {
+  0% { opacity: 0; transform: scale(0.84); }
+  18% { opacity: 1; transform: scale(1.17); }
+  36% { transform: scale(0.96); }
+  54% { opacity: 1; transform: scale(1.1); }
+  78% { opacity: 0.95; transform: scale(1); }
+100% { opacity: 0; transform: scale(1.04); }
+}
+@keyframes mecha-ocean-pulse-ring {
+  0% { opacity: 0; transform: scale(0.55); }
+  16% { opacity: 1; }
+100% { opacity: 0; transform: scale(2.1); }
+}
+/* EMBER // FORGE CONVERGENCE: daily forge ceremony. Twin banks of molten
+   lanes race inward from both edges at the same instant and in the same lava
+   orange, fuse in a hexagonal crucible at the centre, unveil the gold title
+   at an unhurried pace, then let the title fade before every lane drops away
+   from top to bottom. */
+.mecha-ember-entrance {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483200;
+  overflow: hidden;
+  pointer-events: auto;
+  cursor: progress;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  color: #ffc46e;
+  font-family: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+  animation: mecha-ember-entrance-out 7200ms linear both;
+  will-change: opacity;
+}
+@keyframes mecha-ember-entrance-out {
+  0%, 88% { opacity: 1; }
+ 100% { opacity: 0; }
+}
+.mecha-ember-entrance__depth {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(64% 58% at 50% 50%, rgb(98 44 14 / 0.44) 0%, rgb(46 22 9 / 0.62) 36%, rgb(15 8 4 / 0.86) 72%, rgb(7 4 2 / 0.97) 100%),
+    linear-gradient(180deg, rgb(20 10 4 / 0.92) 0%, rgb(12 6 3 / 0.88) 42%, rgb(6 3 1 / 0.96) 100%);
+  animation: mecha-ember-depth-in 520ms ease-out both;
+  will-change: opacity;
+}
+@keyframes mecha-ember-depth-in {
+  0% { opacity: 0; }
+ 100% { opacity: 1; }
+}
+.mecha-ember-entrance__ambient {
+  position: absolute;
+  inset: -10%;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(36% 46% at 12% 48%, rgb(255 115 32 / 0.20) 0%, transparent 72%),
+    radial-gradient(36% 46% at 88% 48%, rgb(255 115 32 / 0.20) 0%, transparent 72%),
+    radial-gradient(34% 38% at 50% 50%, rgb(255 162 64 / 0.22) 0%, transparent 72%);
+  opacity: 0;
+  animation: mecha-ember-depth-in 700ms ease-out both;
+  will-change: opacity;
+}
+.mecha-ember-entrance__lanes {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.mecha-ember-entrance__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.ember-lane {
+  animation: mecha-ember-lane-drop 1450ms cubic-bezier(0.45, 0, 0.78, 0.55) calc(5050ms + var(--row, 0) * 66ms) both;
+  will-change: transform, opacity;
+}
+.ember-lane__bed {
+  fill: none;
+  stroke: rgb(255 160 82 / 0.22);
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+}
+.ember-lane__hot {
+  fill: none;
+  stroke: #ff9a3d;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+  animation: mecha-ember-lane-hot 1650ms cubic-bezier(0.3, 0.02, 0.2, 1) 150ms both;
+}
+@keyframes mecha-ember-lane-hot {
+  0%, 86% { opacity: 0; }
+ 100% { opacity: 0.78; }
+}
+.ember-lane__flow {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 24 14 5 81;
+  stroke-dashoffset: 29;
+  opacity: 0;
+  animation: mecha-ember-lane-flow 1650ms cubic-bezier(0.3, 0.02, 0.2, 1) 150ms both;
+}
+.ember-lane__flow--glow {
+  stroke: rgb(255 106 31 / 0.42);
+  stroke-width: 10;
+}
+.ember-lane__flow--core {
+  stroke: #ffb347;
+  stroke-width: 2.8;
+}
+@keyframes mecha-ember-lane-flow {
+  0% { stroke-dashoffset: 29; opacity: 0; }
+  7% { opacity: 1; }
+  88% { opacity: 1; }
+ 100% { stroke-dashoffset: -100; opacity: 0; }
+}
+@keyframes mecha-ember-lane-drop {
+  0% { transform: translateY(0); opacity: 1; }
+  12% { opacity: 1; }
+ 100% { transform: translateY(1140px); opacity: 0; }
+}
+.ember-core {
+  animation: mecha-ember-lane-drop 1450ms cubic-bezier(0.45, 0, 0.78, 0.55) calc(5050ms + 3.5 * 66ms) both;
+  will-change: transform, opacity;
+}
+.ember-core__aura {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mecha-ember-core-aura 1900ms ease-out 1650ms both;
+}
+@keyframes mecha-ember-core-aura {
+  0% { opacity: 0; transform: scale(0.35); }
+  20% { opacity: 1; transform: scale(1.08); }
+  46% { opacity: 0.72; transform: scale(1.24); }
+ 100% { opacity: 0; transform: scale(1.58); }
+}
+.ember-core__sigil {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mecha-ember-core-sigil 2700ms cubic-bezier(0.2, 0.7, 0.2, 1) 1750ms both;
+}
+@keyframes mecha-ember-core-sigil {
+  0% { opacity: 0; transform: scale(0.58) rotate(-24deg); }
+  20% { opacity: 1; transform: scale(1.14) rotate(0deg); }
+  34% { opacity: 1; transform: scale(1) rotate(0deg); }
+ 100% { opacity: 0.55; transform: scale(1) rotate(0deg); }
+}
+.ember-core__hex {
+  fill: none;
+  stroke: #ff9a3d;
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+}
+.ember-core__hex--inner {
+  stroke: #ffd27a;
+  stroke-width: 1.2;
+  opacity: 0.78;
+}
+.ember-core__spine {
+  fill: none;
+  stroke: #ffc45c;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  opacity: 0.85;
+}
+.ember-core__diamond {
+  fill: url(#mechaEmberEntranceCore);
+  stroke: #fff2c9;
+  stroke-width: 1.2;
+}
+.ember-core__vertex { fill: #ffe2a3; }
+.ember-core__flash {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mecha-ember-core-flash 1500ms cubic-bezier(0.16, 0.7, 0.3, 1) 1720ms both;
+}
+@keyframes mecha-ember-core-flash {
+  0% { opacity: 0; transform: scale(0.2); }
+  18% { opacity: 1; transform: scale(2.2); }
+ 100% { opacity: 0; transform: scale(3.2); }
+}
+.ember-spark {
+  fill: #ffb347;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mecha-ember-spark var(--t, 2800ms) ease-out var(--d, 0ms) both;
+}
+@keyframes mecha-ember-spark {
+  0% { opacity: 0; transform: translateY(18px) scale(0.5); }
+  18% { opacity: 0.9; }
+  75% { opacity: 0.65; }
+ 100% { opacity: 0; transform: translateY(-96px) scale(0.2); }
+}
+.mecha-ember-entrance__pool {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 2;
+  width: min(80vw, 1140px);
+  height: min(42vh, 360px);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(ellipse at center, rgb(18 9 4 / 0.88) 0%, rgb(22 11 5 / 0.72) 38%, rgb(22 11 5 / 0.34) 62%, transparent 78%);
+  animation: mecha-ember-pool 3100ms cubic-bezier(0.22, 0.61, 0.25, 1) 1950ms both;
+  will-change: opacity;
+}
+@keyframes mecha-ember-pool {
+  0% { opacity: 0; }
+  29% { opacity: 1; }
+  69% { opacity: 1; }
+ 100% { opacity: 0; }
+}
+.mecha-ember-entrance__title {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 1.7vh, 18px);
+  pointer-events: none;
+  text-align: center;
+  opacity: 0;
+  transform-origin: center;
+  animation: mecha-ember-title 3100ms cubic-bezier(0.22, 0.61, 0.25, 1) 1950ms both;
+  will-change: opacity, transform;
+}
+@keyframes mecha-ember-title {
+  0% { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.97); }
+  29% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  69% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+ 100% { opacity: 0; transform: translate3d(0, -7px, 0) scale(1.015); }
+}
+.mecha-ember-entrance__eyebrow {
+  font-family: "Cascadia Mono", "Consolas", "Bahnschrift", monospace;
+  font-size: clamp(11px, 1.15vw, 16px);
+  letter-spacing: 0.44em;
+  padding-left: 0.44em;
+  color: rgb(255 211 135 / 0.9);
+  text-shadow: 0 0 12px rgb(255 138 46 / 0.45);
+}
+.mecha-ember-entrance__main {
+  display: block;
+  padding: 0.02em 0.12em 0.08em;
+  font-size: clamp(64px, 8.8vw, 142px);
+  line-height: 1.06;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+}
+.ember-title__ink {
+  display: block;
+  background: linear-gradient(180deg, #fff9db 0%, #ffe9a6 24%, #ffd166 48%, #f5a63a 72%, #d47a22 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 18px rgb(255 166 64 / 0.58)) drop-shadow(0 12px 24px rgb(24 9 2 / 0.75));
+}
+.mecha-ember-entrance__rule {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(48vw, 480px);
+  height: 14px;
+}
+.mecha-ember-entrance__rule::before,
+.mecha-ember-entrance__rule::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(255 180 78 / 0.8) 30%, rgb(255 236 181 / 0.95));
+  box-shadow: 0 0 10px rgb(255 123 36 / 0.5);
+}
+.mecha-ember-entrance__rule::after {
+  background: linear-gradient(90deg, rgb(255 236 181 / 0.95), rgb(255 180 78 / 0.8) 70%, transparent);
+}
+.mecha-ember-entrance__rule i {
+  width: 8px;
+  height: 8px;
+  margin: 0 14px;
+  transform: rotate(45deg);
+  background: #ffe9b0;
+  box-shadow: 0 0 12px #ffb347, 0 0 26px rgb(255 107 31 / 0.75);
+}
+.mecha-ember-entrance__sub {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.05em;
+  padding-left: 0.46em;
+  font-family: "Cascadia Mono", "Consolas", "Bahnschrift", monospace;
+  font-size: clamp(11px, 1.15vw, 17px);
+  letter-spacing: 0.46em;
+  color: rgb(255 216 150 / 0.92);
+  text-shadow: 0 0 12px rgb(255 118 32 / 0.48);
+}
+.mecha-ember-entrance__sub span { display: block; }
+.mecha-ember-entrance__vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: radial-gradient(72% 68% at 50% 50%, transparent 48%, rgb(8 4 2 / 0.52) 100%);
+  box-shadow: inset 0 0 140px 30px rgb(6 3 1 / 0.62);
+}
+.mecha-ember-entrance__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* RHEINMETALL // AURUM-VITRUM GATE PROTOCOL: two satin dark-gold and ivory
+   light gates glide in from above and below. The complete lock disc is carried
+   directly by the upper gate (no exposed bracket) and meets its lower twin on
+   the seam. A crisp dark-gold / white nameplate breathes in, the whole disc
+   turns one full revolution, and only then do the gates part. */
+.mecha-rhein-entrance {
+  --rhein-disc-size: clamp(176px, min(21vw, 33vh), 304px);
+  position: fixed;
+  inset: 0;
+  z-index: 2147483200;
+  overflow: hidden;
+  pointer-events: auto;
+  cursor: progress;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  color: #e7d8bc;
+  font-family: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+  background: #060504;
+  animation: mecha-rhein-entrance-out 8400ms linear both;
+  will-change: opacity;
+}
+@keyframes mecha-rhein-entrance-out {
+  0%, 93% { opacity: 1; }
+ 100% { opacity: 0; }
+}
+.mecha-rhein-entrance__depth {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(54% 48% at 50% 50%, rgb(198 168 118 / 0.24) 0%, rgb(29 24 17 / 0.93) 46%, rgb(6 5 4 / 0.99) 100%),
+    repeating-linear-gradient(90deg, transparent 0 118px, rgb(246 232 208 / 0.06) 118px 120px, transparent 120px 240px),
+    linear-gradient(180deg, #1b1710 0%, #080706 100%);
+  animation: mecha-rhein-depth-in 340ms ease-out both;
+}
+@keyframes mecha-rhein-depth-in {
+  0% { opacity: 0; }
+ 100% { opacity: 1; }
+}
+.mecha-rhein-entrance__ambient {
+  position: absolute;
+  inset: -8%;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(28% 58% at 7% 50%, rgb(221 190 132 / 0.22) 0%, transparent 70%),
+    radial-gradient(28% 58% at 93% 50%, rgb(188 154 98 / 0.2) 0%, transparent 70%),
+    radial-gradient(34% 38% at 50% 50%, rgb(255 247 234 / 0.13) 0%, transparent 72%),
+    linear-gradient(116deg, transparent 34%, rgb(255 248 234 / 0.065) 48%, transparent 58%);
+  opacity: 0;
+  animation: mecha-rhein-depth-in 760ms ease-out both;
+}
+.mecha-rhein-entrance__doors {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.mecha-rhein-door {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50%;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+.mecha-rhein-door--upper {
+  top: 0;
+  z-index: 3;
+  transform-origin: 50% 100%;
+  animation: mecha-rhein-gate-upper 8400ms linear both;
+}
+.mecha-rhein-door--lower {
+  bottom: 0;
+  z-index: 2;
+  transform-origin: 50% 0%;
+  animation: mecha-rhein-gate-lower 8400ms linear both;
+}
+@keyframes mecha-rhein-gate-upper {
+  0% { transform: translate3d(0, -142%, 0); animation-timing-function: cubic-bezier(0.42, 0, 0.16, 1); }
+  16% { transform: translate3d(0, 0, 0); animation-timing-function: linear; }
+  74% { transform: translate3d(0, 0, 0); animation-timing-function: cubic-bezier(0.48, 0, 0.2, 1); }
+  95%, 100% { transform: translate3d(0, -142%, 0); }
+}
+@keyframes mecha-rhein-gate-lower {
+  0% { transform: translate3d(0, 142%, 0); animation-timing-function: cubic-bezier(0.42, 0, 0.16, 1); }
+  16% { transform: translate3d(0, 0, 0); animation-timing-function: linear; }
+  74% { transform: translate3d(0, 0, 0); animation-timing-function: cubic-bezier(0.48, 0, 0.2, 1); }
+  95%, 100% { transform: translate3d(0, 142%, 0); }
+}
+.mecha-rhein-door__plate {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(118deg, transparent 0 15%, rgb(255 250 240 / 0.09) 24%, transparent 34% 57%, rgb(244 227 194 / 0.065) 68%, transparent 80%),
+    radial-gradient(76% 125% at 50% 100%, rgb(191 153 88 / 0.24) 0%, transparent 62%),
+    repeating-linear-gradient(0deg, transparent 0 38px, rgb(240 226 198 / 0.045) 38px 39px),
+    repeating-linear-gradient(90deg, transparent 0 56px, rgb(240 226 198 / 0.035) 56px 57px),
+    linear-gradient(90deg,
+      rgb(8 7 5 / 0.86) 0%, rgb(140 115 73 / 0.24) 4%, rgb(255 248 234 / 0.13) 8%, rgb(25 21 15 / 0.72) 15%,
+      rgb(0 0 0 / 0.78) 16.5%, rgb(142 116 73 / 0.25) 21%, rgb(27 22 15 / 0.62) 35%, rgb(0 0 0 / 0.82) 37%,
+      rgb(137 110 68 / 0.24) 42%, rgb(26 21 14 / 0.72) 49.2%, rgb(0 0 0 / 0.82) 50%,
+      rgb(0 0 0 / 0.82) 50.8%, rgb(26 21 14 / 0.72) 50.8%, rgb(137 110 68 / 0.24) 58%, rgb(0 0 0 / 0.82) 63%,
+      rgb(27 22 15 / 0.62) 65%, rgb(142 116 73 / 0.25) 79%, rgb(0 0 0 / 0.74) 83.5%, rgb(25 21 15 / 0.72) 85%,
+      rgb(255 248 234 / 0.13) 92%, rgb(140 115 73 / 0.24) 96%, rgb(8 7 5 / 0.86) 100%),
+    linear-gradient(180deg, #342c20 0%, #272118 2%, #1a1610 8%, #14110d 24%, #0f0d0a 58%, #100d0a 82%, #18140e 95%, #070605 100%);
+}
+.mecha-rhein-door--lower .mecha-rhein-door__plate { transform: scaleY(-1); }
+.mecha-rhein-door__ribs {
+  position: absolute;
+  top: 10%;
+  bottom: 10%;
+  width: 7.5%;
+  opacity: 0.78;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 9px, rgb(244 231 207 / 0.24) 9px 10px, transparent 10px 23px, rgb(211 177 114 / 0.32) 23px 24px, transparent 24px 38px),
+    linear-gradient(180deg, transparent 0%, rgb(255 248 234 / 0.08) 14%, transparent 30% 70%, rgb(255 248 234 / 0.08) 86%, transparent 100%);
+}
+.mecha-rhein-door__ribs--left { left: 12.6%; }
+.mecha-rhein-door__ribs--right { right: 12.6%; }
+.mecha-rhein-door__frame {
+  position: absolute;
+  inset: 3.4% 11%;
+  border: 1.5px solid rgb(238 222 194 / 0.42);
+  background: linear-gradient(118deg, rgb(255 250 238 / 0.055) 0%, transparent 28% 70%, rgb(222 192 138 / 0.045) 100%);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 248 234 / 0.12),
+    inset 0 0 48px rgb(0 0 0 / 0.42),
+    0 0 0 1px rgb(225 196 145 / 0.13),
+    0 0 26px rgb(221 191 137 / 0.12);
+  clip-path: polygon(3% 0, 97% 0, 100% 24%, 100% 76%, 97% 100%, 3% 100%, 0 76%, 0 24%);
+}
+.mecha-rhein-door__hazard {
+  position: absolute;
+  left: 11%;
+  right: 11%;
+  height: 5px;
+  opacity: 0.86;
+  background: repeating-linear-gradient(90deg, #fff6e4 0 24px, transparent 24px 36px, #d2ad6c 36px 45px, transparent 45px 54px);
+  box-shadow: 0 0 14px rgb(255 240 214 / 0.26), 0 0 0 1px rgb(255 248 234 / 0.08);
+}
+.mecha-rhein-door--upper .mecha-rhein-door__hazard { bottom: 4.6%; }
+.mecha-rhein-door--lower .mecha-rhein-door__hazard { top: 4.6%; }
+.mecha-rhein-door__rivets {
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  height: 12px;
+  opacity: 0.82;
+  background: radial-gradient(circle at 8px 6px, #fff9ed 0 1.5px, rgb(227 199 148 / 0.8) 1.9px 2.9px, transparent 3.2px) 0 0 / 48px 12px repeat-x;
+}
+.mecha-rhein-door__rivets--a { top: 2.4%; }
+.mecha-rhein-door__rivets--b { bottom: 7.5%; background-position: 22px 0; }
+.mecha-rhein-door--lower .mecha-rhein-door__rivets--a { top: auto; bottom: 2.4%; }
+.mecha-rhein-door--lower .mecha-rhein-door__rivets--b { bottom: auto; top: 7.5%; }
+.mecha-rhein-door__stamp {
+  position: absolute;
+  top: 14%;
+  font-family: "Cascadia Mono", "Consolas", "Bahnschrift", monospace;
+  font-size: clamp(8px, 0.72vw, 11px);
+  line-height: 1.55;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgb(236 224 203 / 0.56);
+  text-shadow: 0 1px 0 rgb(0 0 0 / 0.85), 0 0 10px rgb(235 212 170 / 0.22);
+  white-space: nowrap;
+}
+.mecha-rhein-door__stamp b {
+  display: block;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  color: rgb(255 246 229 / 0.84);
+  text-shadow: 0 0 10px rgb(236 211 163 / 0.32);
+}
+.mecha-rhein-door__stamp--left { left: 2.2%; }
+.mecha-rhein-door__stamp--right { right: 2.2%; text-align: right; }
+.mecha-rhein-door--lower .mecha-rhein-door__stamp { top: auto; bottom: 14%; }
+.mecha-rhein-door__seam {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 14px;
+  pointer-events: none;
+}
+.mecha-rhein-door--upper .mecha-rhein-door__seam {
+  bottom: -7px;
+  background: linear-gradient(180deg, transparent 0%, rgb(0 0 0 / 0.56) 20%, rgb(209 178 118 / 0.6) 40%, #fff8ea 54%, rgb(209 178 118 / 0.6) 68%, transparent 100%);
+  box-shadow: 0 0 20px rgb(253 241 219 / 0.45), 0 0 44px rgb(193 155 89 / 0.32);
+}
+.mecha-rhein-door--lower .mecha-rhein-door__seam {
+  top: -7px;
+  background: linear-gradient(0deg, transparent 0%, rgb(0 0 0 / 0.56) 20%, rgb(209 178 118 / 0.6) 40%, #fff8ea 54%, rgb(209 178 118 / 0.6) 68%, transparent 100%);
+  box-shadow: 0 0 20px rgb(253 241 219 / 0.45), 0 0 44px rgb(193 155 89 / 0.32);
+}
+.mecha-rhein-entrance__carrier {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  z-index: 6;
+  width: var(--rhein-disc-size);
+  height: var(--rhein-disc-size);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.mecha-rhein-entrance__disc {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 50%;
+  filter: drop-shadow(0 14px 20px rgb(0 0 0 / 0.7)) drop-shadow(0 0 22px rgb(199 162 96 / 0.34)) drop-shadow(0 0 34px rgb(255 245 224 / 0.16));
+  animation: mecha-rhein-disc-spin 1650ms cubic-bezier(0.32, 0.04, 0.2, 1) 4550ms both;
+  will-change: transform;
+}
+.mecha-rhein-entrance__disc-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+@keyframes mecha-rhein-disc-spin {
+  0% { transform: rotate(0deg); }
+ 100% { transform: rotate(360deg); }
+}
+.rhein-disc__tick { stroke: rgb(248 239 221 / 0.45); stroke-width: 1; stroke-linecap: round; }
+.rhein-disc__tick--major { stroke: rgb(255 250 240 / 0.92); stroke-width: 1.6; }
+.rhein-disc__spoke { fill: url(#mechaRheinDiscSpoke); stroke: #0b0803; stroke-width: 1.6; stroke-linejoin: round; }
+.rhein-disc__spoke-edge { fill: none; stroke: rgb(255 248 234 / 0.5); stroke-width: 1.1; stroke-linecap: round; }
+.rhein-disc__spoke-gold { fill: #fff2dc; opacity: 0.88; }
+.rhein-disc__spin-ring {
+  animation: mecha-rhein-spin-ring 1650ms ease-in-out 4550ms both;
+}
+@keyframes mecha-rhein-spin-ring {
+  0%, 100% { stroke: #b99a67; stroke-opacity: 0.55; }
+  46% { stroke: #fff7e8; stroke-opacity: 1; }
+}
+.mecha-rhein-entrance__impact {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 5;
+  width: min(94vw, 1500px);
+  height: 2px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(90deg, transparent 0%, rgb(190 157 103 / 0.24) 12%, rgb(232 208 164 / 0.88) 36%, #fffaf0 50%, rgb(232 208 164 / 0.88) 64%, rgb(190 157 103 / 0.24) 88%, transparent 100%);
+  box-shadow: 0 0 18px rgb(255 244 224 / 0.5), 0 0 46px rgb(189 152 88 / 0.35);
+  animation: mecha-rhein-impact 620ms cubic-bezier(0.16, 0.7, 0.3, 1) 1250ms both;
+}
+@keyframes mecha-rhein-impact {
+  0% { opacity: 0; clip-path: inset(0 50% 0 50%); }
+  25% { opacity: 1; clip-path: inset(0 0 0 0); }
+ 100% { opacity: 0; clip-path: inset(0 0 0 0); }
+}
+.mecha-rhein-entrance__lock-glow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 5;
+  width: var(--rhein-disc-size);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid rgb(247 232 207 / 0.62);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  opacity: 0;
+  box-shadow: 0 0 34px rgb(248 231 204 / 0.28), 0 0 52px rgb(189 152 88 / 0.22), inset 0 0 28px rgb(248 231 204 / 0.16);
+  animation: mecha-rhein-lock-glow 780ms cubic-bezier(0.16, 0.7, 0.3, 1) 1220ms both;
+}
+@keyframes mecha-rhein-lock-glow {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.65); }
+  22% { opacity: 0.95; }
+ 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.32); }
+}
+.mecha-rhein-entrance__sparks {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  overflow: hidden;
+  pointer-events: none;
+}
+.mecha-rhein-entrance__sparks i {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffffff 0%, #e8cc9c 44%, transparent 72%);
+  box-shadow: 0 0 10px rgb(244 224 186 / 0.72), 0 0 18px rgb(191 151 80 / 0.31);
+  opacity: 0;
+  animation: mecha-rhein-mote var(--t) linear var(--d) both;
+}
+@keyframes mecha-rhein-mote {
+  0% { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.5); }
+  15% { opacity: 0.78; }
+  75% { opacity: 0.46; }
+ 100% { opacity: 0; transform: translate3d(-14px, -66px, 0) scale(0.3); }
+}
+.mecha-rhein-entrance__title {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 1.5vh, 16px);
+  pointer-events: none;
+  text-align: center;
+  opacity: 0;
+  animation: mecha-rhein-title 3000ms cubic-bezier(0.22, 0.61, 0.25, 1) 1500ms both;
+  will-change: opacity, transform;
+}
+@keyframes mecha-rhein-title {
+  0% { opacity: 0; transform: translate3d(0, 16px, 0); }
+  25% { opacity: 1; transform: translate3d(0, 0, 0); }
+  70% { opacity: 1; transform: translate3d(0, 0, 0); }
+ 100% { opacity: 0; transform: translate3d(0, -5px, 0); }
+}
+.mecha-rhein-entrance__eyebrow {
+  font-family: "Cascadia Mono", "Consolas", "Bahnschrift", monospace;
+  font-size: clamp(10px, 1.05vw, 15px);
+  letter-spacing: 0.46em;
+  padding-left: 0.46em;
+  color: rgb(245 236 220 / 0.9);
+  text-shadow: 0 2px 6px rgb(0 0 0 / 0.85), 0 0 16px rgb(238 213 168 / 0.3);
+}
+.mecha-rhein-entrance__main {
+  display: block;
+  padding: 0.03em 0.14em 0.09em;
+  font-size: clamp(66px, 8.6vw, 138px);
+  line-height: 1.06;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+}
+.rhein-title__ink {
+  display: block;
+  background: linear-gradient(180deg, #fffaf0 0%, #f7ebd7 18%, #e6cb9f 40%, #c8a466 62%, #93703c 84%, #5e4520 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter:
+    drop-shadow(0 2px 0 rgb(16 11 5 / 0.96))
+    drop-shadow(0 0 18px rgb(250 235 209 / 0.25))
+    drop-shadow(0 0 34px rgb(196 158 92 / 0.28))
+    drop-shadow(0 14px 22px rgb(0 0 0 / 0.88));
+}
+.mecha-rhein-entrance__rule {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(48vw, 480px);
+  height: 14px;
+}
+.mecha-rhein-entrance__rule::before,
+.mecha-rhein-entrance__rule::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(255 248 234 / 0.42) 28%, rgb(226 197 149 / 0.92));
+  box-shadow: 0 0 10px rgb(238 214 175 / 0.35);
+}
+.mecha-rhein-entrance__rule::after {
+  background: linear-gradient(90deg, rgb(226 197 149 / 0.92), rgb(255 248 234 / 0.42) 72%, transparent);
+}
+.mecha-rhein-entrance__rule i {
+  width: 8px;
+  height: 8px;
+  margin: 0 14px;
+  transform: rotate(45deg);
+  background: #fff7e8;
+  box-shadow: 0 0 14px #f6e3c0, 0 0 26px rgb(196 158 92 / 0.55);
+}
+.mecha-rhein-entrance__sub {
+  font-family: "Cascadia Mono", "Consolas", "Bahnschrift", monospace;
+  font-size: clamp(10px, 1.05vw, 15px);
+  letter-spacing: 0.46em;
+  padding-left: 0.46em;
+  color: rgb(241 232 216 / 0.86);
+  text-shadow: 0 2px 6px rgb(0 0 0 / 0.85), 0 0 14px rgb(236 211 165 / 0.28);
+}
+.mecha-rhein-entrance__vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  pointer-events: none;
+  background: radial-gradient(72% 68% at 50% 50%, transparent 48%, rgb(5 4 3 / 0.56) 100%);
+  box-shadow: inset 0 0 150px 34px rgb(4 3 2 / 0.62);
+}
+.mecha-rhein-entrance__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.mecha-trigger:disabled { opacity: 0.5; cursor: progress; }
+.mecha-panel__entrance {
+  display: grid;
+  gap: 6px;
+  margin-top: 9px;
+  padding-top: 9px;
+  border-top: 1px solid rgb(var(--hud-accent) / 0.14);
+}
+.mecha-panel__entrance-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: "Cascadia Mono", "Consolas", "Bahnschrift", monospace;
+  font-size: 8.5px;
+  letter-spacing: 0.09em;
+  color: var(--hud-muted, #8298ad);
+}
+.mecha-panel__entrance-head b {
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: rgb(var(--hud-accent) / 0.9);
+}
+.mecha-panel__entrance-head span[data-on="true"] { color: rgb(var(--hud-accent) / 0.9); }
+.mecha-panel__entrance-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.mecha-mini {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 26px;
+  padding: 0 6px;
+  margin: 0;
+  border: 1px solid rgb(var(--hud-accent) / 0.22);
+  background: rgb(var(--hud-bg) / 0.55);
+  color: var(--hud-muted, #8ea5ba);
+  font-family: "Cascadia Mono", "Microsoft YaHei UI", monospace;
+  font-size: 9px;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  cursor: pointer;
+  clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+.mecha-mini:hover:not(:disabled) {
+  border-color: rgb(var(--hud-accent) / 0.58);
+  color: var(--hud-text, #e5f2fc);
+}
+.mecha-mini[data-on="true"] {
+  border-color: rgb(var(--hud-accent) / 0.72);
+  color: rgb(var(--hud-accent) / 0.98);
+  background: rgb(var(--hud-accent) / 0.12);
+}
+.mecha-mini[data-muted="true"] { opacity: 0.58; }
+.mecha-mini:focus-visible { outline: 2px solid rgb(var(--hud-accent) / 0.9); outline-offset: 2px; }
+.mecha-mini:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* AI DREAM // ONEIRIC SYNTHESIS: the seventh skin. A deep-indigo dreamfield
+   with aurora ribbons, a turning multi-layer neural rosette, floating memory
+   shards, drifting motes, EEG traces and data-rain. Its breathing beacon
+   becomes a mint → peach → rose iris; the daily entrance opens like a lucid
+   dream portal, unveils an iridescent title and then draws the veil back
+   from the beacon so the real neural iris blooms in its place. */
+html[data-mecha-theme="dream"] {
+  --mecha-accent: #68f5d0;
+  --mecha-accent-2: #ffae7a;
+  --mecha-hot: #ff7ad4;
+  --mecha-bg-0: #080b17;
+  --mecha-bg-1: #0d1122;
+  --mecha-bg-2: #141a33;
+  --mecha-bg-3: #1d2545;
+  --mecha-breathe-speed: 7.2s;
+  --mecha-flow-speed: 38s;
+}
+.mecha-wallpaper__dream {
+  position: absolute;
+  inset: 0;
+  display: none;
+  overflow: hidden;
+  pointer-events: none;
+  contain: layout paint style;
+}
+html[data-mecha-theme="dream"] .mecha-wallpaper__dream { display: block; }
+.mecha-wallpaper__dream::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgb(104 245 208 / 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(104 245 208 / 0.045) 1px, transparent 1px);
+  background-size: 82px 82px;
+  -webkit-mask-image: radial-gradient(ellipse 74% 68% at 50% 50%, transparent 0%, transparent 28%, #000 88%);
+  mask-image: radial-gradient(ellipse 74% 68% at 50% 50%, transparent 0%, transparent 28%, #000 88%);
+}
+.mecha-dream-svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+.dream-base__halo { fill: url(#mechaDreamHalo); }
+.dream-base__horizon { fill: url(#mechaDreamHorizon); opacity: 0.72; }
+.dream-base__gridline { fill: none; stroke: rgb(151 232 226 / 0.07); stroke-width: 1; }
+.dream-base__constellation { fill: none; stroke: rgb(169 240 231 / 0.16); stroke-width: 1; }
+.dream-base__constellation--warm { stroke: rgb(255 174 122 / 0.17); }
+.dream-base__node { fill: #141b34; stroke: rgb(155 247 232 / 0.56); stroke-width: 1; }
+.dream-base__node--warm { stroke: rgb(255 174 122 / 0.62); }
+.dream-base__twinkle {
+  animation: mecha-dream-twinkle var(--dur, 7s) ease-in-out var(--delay, 0s) infinite alternate;
+  will-change: opacity;
+}
+.dream-base__petal { fill: none; stroke-linejoin: round; }
+.dream-base__petal--long { stroke: url(#mechaDreamPetals); stroke-width: 1.35; opacity: 0.58; }
+.dream-base__petal--short { stroke: url(#mechaDreamThin); stroke-width: 1.05; opacity: 0.42; }
+.dream-base__vein { fill: none; stroke: rgb(207 255 243 / 0.36); stroke-width: 0.9; stroke-linecap: round; }
+.dream-base__vein--warm { stroke: rgb(255 199 162 / 0.4); }
+.dream-base__orbit { fill: none; stroke: rgb(167 243 232 / 0.24); stroke-width: 1.1; }
+.dream-base__orbit--dotted { stroke: rgb(189 244 236 / 0.3); stroke-dasharray: 2 10; }
+.dream-base__orbit--warm { stroke: rgb(255 177 134 / 0.3); stroke-dasharray: 16 12 2 12; }
+.dream-base__orbit--rose { stroke: rgb(255 134 220 / 0.28); stroke-dasharray: 3 9; }
+.dream-base__ring { fill: none; stroke: rgb(175 244 234 / 0.22); stroke-width: 1; }
+.dream-base__ring--dotted { stroke-dasharray: 1 9; opacity: 0.82; }
+.dream-base__ring--warm { stroke: rgb(255 188 147 / 0.3); stroke-dasharray: 22 18 3 18; }
+.dream-base__shard { fill: rgb(168 244 236 / 0.08); stroke: rgb(182 247 238 / 0.38); stroke-width: 1; }
+.dream-base__shard--warm { fill: rgb(255 183 143 / 0.07); stroke: rgb(255 195 160 / 0.4); }
+.dream-base__shard--rose { fill: rgb(255 142 226 / 0.06); stroke: rgb(255 153 227 / 0.36); }
+.dream-base__label {
+  fill: rgb(190 228 228 / 0.62);
+  font-family: "Cascadia Mono", "Consolas", "Bahnschrift", monospace;
+  font-size: 14px;
+  letter-spacing: 3.6px;
+}
+.dream-base__label--dim { fill: rgb(165 197 216 / 0.46); font-size: 11px; letter-spacing: 3.1px; }
+.dream-base__label--warm { fill: rgb(255 206 171 / 0.56); }
+.dream-base__code { fill: rgb(180 246 234 / 0.2); font-family: "Cascadia Mono", "Consolas", monospace; font-size: 9px; letter-spacing: 2.4px; }
+
+.dream-ribbon__base { fill: none; stroke-width: 2.2; stroke-linecap: round; opacity: 0.24; }
+.dream-ribbon--a .dream-ribbon__base { stroke: #68f5d0; }
+.dream-ribbon--b .dream-ribbon__base { stroke: #ff9bd9; opacity: 0.2; }
+.dream-ribbon--c .dream-ribbon__base { stroke: #ffae7a; opacity: 0.22; }
+.dream-ribbon__drift {
+  animation: mecha-dream-drift var(--drift, 18s) ease-in-out var(--drift-delay, 0s) infinite alternate;
+  will-change: transform;
+}
+.dream-ribbon__halo {
+  fill: none;
+  stroke-width: 26;
+  stroke-linecap: round;
+  opacity: 0.07;
+}
+.dream-ribbon--a .dream-ribbon__halo { stroke: #68f5d0; }
+.dream-ribbon--b .dream-ribbon__halo { stroke: #ff8ed6; }
+.dream-ribbon--c .dream-ribbon__halo { stroke: #ffae7a; }
+.dream-fx__flow {
+  fill: none;
+  stroke-linecap: round;
+  stroke-width: 2.6;
+  stroke-dasharray: 4 96;
+  opacity: 0.86;
+  animation: mecha-dream-dash var(--dur, 9s) linear var(--delay, 0s) infinite;
+  will-change: stroke-dashoffset;
+}
+.dream-fx__flow--mint { stroke: #afffec; filter: drop-shadow(0 0 3px rgb(104 245 208 / 0.7)); }
+.dream-fx__flow--peach { stroke: #ffd3b3; filter: drop-shadow(0 0 3px rgb(255 174 122 / 0.7)); }
+.dream-fx__flow--rose { stroke: #ffb8ec; filter: drop-shadow(0 0 3px rgb(255 122 212 / 0.65)); }
+.dream-fx__flow--white { stroke: #f8fffb; }
+.dream-rosette__spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  backface-visibility: hidden;
+  will-change: transform;
+}
+.dream-rosette__spin--outer { animation: mecha-dream-spin 112s linear infinite; }
+.dream-rosette__spin--mid { animation: mecha-dream-spin-rev 84s linear infinite; }
+.dream-rosette__spin--inner { animation: mecha-dream-spin 58s linear infinite; }
+.dream-rosette__spin--orbit-a { animation: mecha-dream-spin 62s linear infinite; }
+.dream-rosette__spin--orbit-b { animation: mecha-dream-spin-rev 46s linear infinite; }
+.dream-rosette__petal { fill: rgb(104 245 208 / 0.05); stroke: rgb(152 255 235 / 0.72); stroke-width: 1.25; stroke-linejoin: round; }
+.dream-rosette__petal--mid { fill: rgb(255 174 122 / 0.05); stroke: rgb(255 194 151 / 0.7); stroke-width: 1.3; }
+.dream-rosette__petal--inner { fill: rgb(255 122 212 / 0.065); stroke: rgb(255 157 228 / 0.74); stroke-width: 1.35; }
+.dream-rosette__filament {
+  fill: none;
+  stroke: rgb(206 255 246 / 0.56);
+  stroke-width: 1;
+  stroke-linecap: round;
+}
+.dream-rosette__filament--warm { stroke: rgb(255 214 184 / 0.52); }
+.dream-rosette__filament--rose { stroke: rgb(255 186 238 / 0.52); }
+.dream-rosette__bead { fill: #effffb; }
+.dream-rosette__bead--warm { fill: #ffd9bd; }
+.dream-rosette__bead--rose { fill: #ffc7ee; }
+.dream-rosette__bead--hollow { fill: #0a1022; stroke: rgb(183 247 236 / 0.6); stroke-width: 1.1; }
+.dream-rosette__orbit { fill: none; stroke: rgb(171 243 233 / 0.28); stroke-width: 1.2; }
+.dream-rosette__orbit--dotted { stroke-dasharray: 2 12; stroke: rgb(190 245 237 / 0.33); }
+.dream-rosette__orbit--warm { stroke: rgb(255 180 138 / 0.32); stroke-dasharray: 26 16 3 16; }
+.dream-rosette__orbit--rose { stroke: rgb(255 136 221 / 0.32); stroke-dasharray: 4 14; }
+.dream-rosette__core {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mecha-dream-core var(--mecha-breathe-speed) var(--mecha-breath-ease) infinite;
+  will-change: transform, opacity;
+}
+.dream-rosette__pupil {
+  fill: #07121f;
+  stroke: #d6fff5;
+  stroke-width: 1.4;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mecha-dream-pupil var(--mecha-breathe-speed) var(--mecha-breath-ease) infinite;
+}
+.dream-rosette__aperture { fill: rgb(255 255 255 / 0.84); }
+.dream-rosette__spark {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mecha-dream-spark 3.4s ease-in-out var(--delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+.dream-fx__shard {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mecha-dream-shard var(--dur, 18s) ease-in-out var(--delay, 0s) infinite alternate;
+  will-change: transform, opacity;
+}
+.dream-fx__shard--mint { fill: rgb(123 247 220 / 0.12); stroke: rgb(187 255 240 / 0.72); stroke-width: 1.1; }
+.dream-fx__shard--peach { fill: rgb(255 185 144 / 0.12); stroke: rgb(255 215 183 / 0.72); stroke-width: 1.1; }
+.dream-fx__shard--rose { fill: rgb(255 141 224 / 0.11); stroke: rgb(255 186 237 / 0.7); stroke-width: 1.1; }
+.dream-fx__mote {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: mecha-dream-mote var(--dur, 14s) linear var(--delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+.dream-fx__eeg {
+  fill: none;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-dasharray: 2 4;
+  opacity: 0.6;
+  animation: mecha-dream-dash var(--dur, 10s) linear var(--delay, 0s) infinite;
+  will-change: stroke-dashoffset;
+}
+.dream-fx__eeg--mint { stroke: rgb(132 246 224 / 0.6); }
+.dream-fx__eeg--warm { stroke: rgb(255 181 139 / 0.54); }
+.dream-fx__rain {
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-dasharray: 1 10 4 16 1 22;
+  animation: mecha-dream-dash var(--dur, 9s) linear var(--delay, 0s) infinite;
+  will-change: stroke-dashoffset;
+}
+.dream-fx__rain--mint { stroke: rgb(132 247 223 / 0.4); }
+.dream-fx__rain--rose { stroke: rgb(255 153 224 / 0.34); }
+.dream-fx__rain--warm { stroke: rgb(255 193 151 / 0.34); }
+
+@keyframes mecha-dream-dash { to { stroke-dashoffset: -100; } }
+@keyframes mecha-dream-spin { to { transform: rotate(360deg); } }
+@keyframes mecha-dream-spin-rev { to { transform: rotate(-360deg); } }
+@keyframes mecha-dream-drift {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(var(--drift-x, 26px), var(--drift-y, -12px), 0); }
+}
+@keyframes mecha-dream-twinkle { 0% { opacity: 0.28; } 100% { opacity: 1; } }
+@keyframes mecha-dream-core {
+  0%, 100% { opacity: 0.72; transform: scale(0.93); }
+  50% { opacity: 1; transform: scale(1.08); }
+}
+@keyframes mecha-dream-pupil {
+  0%, 100% { opacity: 0.72; transform: scale(0.86); }
+  50% { opacity: 1; transform: scale(1.12); }
+}
+@keyframes mecha-dream-spark {
+  0%, 100% { opacity: 0.16; transform: scale(0.58); }
+  50% { opacity: 0.95; transform: scale(1.24); }
+}
+@keyframes mecha-dream-shard {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(0.86); opacity: 0.22; }
+  50% { opacity: 0.88; }
+  100% { transform: translate3d(var(--dx, 16px), var(--dy, -22px), 0) rotate(var(--rot, 24deg)) scale(1.12); opacity: 0.42; }
+}
+@keyframes mecha-dream-mote {
+  0% { opacity: 0; transform: translate3d(0, 0, 0) scale(0.6); }
+  12% { opacity: 0.72; }
+  55% { opacity: 0.9; }
+  100% { opacity: 0; transform: translate3d(var(--dx, 18px), -150px, 0) scale(1.15); }
+}
+
+/* AI DREAM // NEURAL IRIS: a six-petal breathing beacon whose petals, dual
+   counter-rotating rings, pupil and orbiting sparks expand and contract on
+   the shared 7.2s breath clock. The surge variant is used during the entrance. */
+.mecha-dream-breath-iris {
+  position: absolute;
+  z-index: 3;
+  right: -90px;
+  top: 50%;
+  width: 180px;
+  height: 184px;
+  margin-top: -92px;
+  display: none;
+  overflow: visible;
+  pointer-events: none;
+  contain: layout paint style;
+}
+html[data-mecha-theme="dream"] .mecha-dream-breath-iris { display: block; }
+html[data-mecha-theme="dream"] .mecha-frame__breathe { z-index: 2; }
+.mecha-dream-breath-iris > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.dream-iris__halo { fill: url(#mechaDreamIrisHalo); }
+.dream-iris__aura {
+  fill: url(#mechaDreamIrisAura);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mecha-dream-iris-aura var(--mecha-breathe-speed) var(--mecha-breath-ease) infinite;
+  will-change: transform, opacity;
+}
+.dream-iris__petal {
+  fill: url(#mechaDreamIrisPetal);
+  stroke: rgb(212 255 246 / 0.7);
+  stroke-width: 0.8;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mecha-dream-iris-petal var(--mecha-breathe-speed) var(--mecha-breath-ease) infinite;
+  will-change: transform, opacity;
+}
+.dream-iris__petal--back {
+  fill: rgb(104 245 208 / 0.12);
+  stroke: rgb(255 190 152 / 0.55);
+  stroke-width: 0.75;
+  animation: mecha-dream-iris-petal-back var(--mecha-breathe-speed) var(--mecha-breath-ease) infinite;
+}
+.dream-iris__orbit {
+  fill: none;
+  stroke: rgb(173 246 235 / 0.55);
+  stroke-width: 1;
+  transform-box: fill-box;
+  transform-origin: center;
+  backface-visibility: hidden;
+  will-change: transform;
+}
+.dream-iris__orbit--a { stroke-dasharray: 10 7 2 7; animation: mecha-dream-spin 17s linear infinite; }
+.dream-iris__orbit--b { stroke: rgb(255 178 137 / 0.6); stroke-dasharray: 4 8; animation: mecha-dream-spin-rev 11s linear infinite; }
+.dream-iris__ring { fill: none; stroke: rgb(185 246 237 / 0.34); stroke-width: 0.8; }
+.dream-iris__ring--dotted { stroke-dasharray: 1 5; }
+.dream-iris__ring--warm { stroke: rgb(255 187 147 / 0.46); stroke-dasharray: 13 8 2 8; }
+.dream-iris__pupil {
+  fill: url(#mechaDreamIrisPupil);
+  stroke: #ecfffb;
+  stroke-width: 1.2;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mecha-dream-iris-pupil var(--mecha-breathe-speed) var(--mecha-breath-ease) infinite;
+  will-change: transform, opacity;
+}
+.dream-iris__star {
+  fill: #f4fffb;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mecha-dream-iris-star 2.8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+.dream-iris__star--warm { fill: #ffd5b6; }
+.dream-iris__star--rose { fill: #ffc1ee; }
+
+@keyframes mecha-dream-iris-aura {
+  0%, 100% { opacity: 0.18; transform: scale(0.86); }
+  50% { opacity: 1; transform: scale(1.18); }
+}
+@keyframes mecha-dream-iris-petal {
+  0%, 100% { opacity: 0.58; transform: scale(0.95); }
+  50% { opacity: 1; transform: scale(1.06); }
+}
+@keyframes mecha-dream-iris-petal-back {
+  0%, 100% { opacity: 0.3; transform: scale(0.9); }
+  50% { opacity: 0.82; transform: scale(1.08); }
+}
+@keyframes mecha-dream-iris-pupil {
+  0%, 100% { opacity: 0.74; transform: scale(0.82); }
+  50% { opacity: 1; transform: scale(1.13); }
+}
+@keyframes mecha-dream-iris-star {
+  0%, 100% { opacity: 0.14; transform: scale(0.58); }
+  50% { opacity: 1; transform: scale(1.25); }
+}
+html[data-dream-entrance="bloom"] .dream-iris__aura { animation: mecha-dream-surge-aura 2600ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+html[data-dream-entrance="bloom"] .dream-iris__petal { animation: mecha-dream-surge-petal 2600ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+html[data-dream-entrance="bloom"] .dream-iris__petal--back { animation: mecha-dream-surge-petal-back 2600ms cubic-bezier(0.2, 0.7, 0.2, 1) 100ms both; }
+html[data-dream-entrance="bloom"] .dream-iris__orbit--a { animation: mecha-dream-surge-spin 2600ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+html[data-dream-entrance="bloom"] .dream-iris__orbit--b { animation: mecha-dream-surge-spin-rev 2600ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+html[data-dream-entrance="bloom"] .dream-iris__pupil { animation: mecha-dream-surge-pupil 2600ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@keyframes mecha-dream-surge-aura {
+  0% { opacity: 0.5; transform: scale(0.72); }
+  22% { opacity: 1; transform: scale(1.32); }
+  55% { opacity: 0.85; transform: scale(1.9); }
+  100% { opacity: 0; transform: scale(2.65); }
+}
+@keyframes mecha-dream-surge-petal {
+  0% { opacity: 0.55; transform: scale(0.86); }
+  20% { opacity: 1; transform: scale(1.25); }
+  48% { opacity: 1; transform: scale(1.04); }
+  72% { opacity: 1; transform: scale(1.18); }
+  100% { opacity: 0.58; transform: scale(1.04); }
+}
+@keyframes mecha-dream-surge-petal-back {
+  0% { opacity: 0.35; transform: scale(0.82); }
+  24% { opacity: 0.95; transform: scale(1.28); }
+  58% { opacity: 0.8; transform: scale(1.06); }
+  100% { opacity: 0.3; transform: scale(0.94); }
+}
+@keyframes mecha-dream-surge-spin { 0% { transform: rotate(0deg) scale(0.8); } 35% { transform: rotate(220deg) scale(1.22); } 100% { transform: rotate(360deg) scale(1.05); } }
+@keyframes mecha-dream-surge-spin-rev { 0% { transform: rotate(0deg) scale(1.12); } 45% { transform: rotate(-240deg) scale(0.88); } 100% { transform: rotate(-360deg) scale(1.08); } }
+@keyframes mecha-dream-surge-pupil {
+  0% { opacity: 0.8; transform: scale(0.7); }
+  18% { opacity: 1; transform: scale(1.34); }
+  36% { transform: scale(0.94); }
+  54% { opacity: 1; transform: scale(1.2); }
+  78% { opacity: 0.95; transform: scale(1); }
+  100% { opacity: 0.74; transform: scale(1.02); }
+}
+
+/* AI DREAM // LUCID PORTAL: the daily entrance ceremony. */
+.mecha-dream-entrance {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483200;
+  overflow: hidden;
+  pointer-events: auto;
+  cursor: progress;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  clip-path: inset(0 0 0 0);
+  color: #eafffa;
+  font-family: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+  animation: mecha-dream-entrance-exit 7600ms linear both;
+  will-change: clip-path;
+}
+@keyframes mecha-dream-entrance-exit {
+  0%, 66% { clip-path: inset(0 0 0 0); opacity: 1; }
+  100% { clip-path: inset(0 0 0 100%); opacity: 1; }
+}
+.mecha-dream-entrance__backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(46% 42% at 50% 46%, rgb(74 84 170 / 0.5) 0%, rgb(37 39 89 / 0.62) 34%, rgb(13 15 38 / 0.94) 70%, rgb(5 7 18 / 0.99) 100%),
+    linear-gradient(122deg, rgb(9 13 30 / 0.98) 0%, rgb(21 17 48 / 0.96) 42%, rgb(11 16 38 / 0.98) 70%, rgb(23 14 41 / 0.97) 100%);
+  opacity: 0;
+  animation: mecha-dream-depth-in 560ms ease-out both;
+  will-change: opacity;
+}
+@keyframes mecha-dream-depth-in { 0% { opacity: 0; } 100% { opacity: 1; } }
+.mecha-dream-entrance__aurora,
+.mecha-dream-entrance__rain,
+.mecha-dream-entrance__veil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.mecha-dream-entrance__aurora { z-index: 1; }
+.mecha-dream-entrance__aurora > svg,
+.mecha-dream-entrance__rain > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.mecha-dream-entrance__rain { z-index: 2; opacity: 0.74; }
+.dream-ea__band { fill: none; stroke-width: 2.4; stroke-linecap: round; opacity: 0.5; }
+.dream-ea__band--a { stroke: #68f5d0; }
+.dream-ea__band--b { stroke: #ff8ed8; }
+.dream-ea__band--c { stroke: #ffae7a; }
+.dream-ea__band--d { stroke: #bda6ff; }
+.dream-ea__stream {
+  fill: none;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 5 95;
+  animation: mecha-dream-dash var(--dur, 8s) linear var(--delay, 0s) infinite;
+  will-change: stroke-dashoffset;
+}
+.dream-ea__stream--mint { stroke: #c2fff1; filter: drop-shadow(0 0 4px rgb(104 245 208 / 0.8)); }
+.dream-ea__stream--peach { stroke: #ffe0c6; filter: drop-shadow(0 0 4px rgb(255 174 122 / 0.75)); }
+.dream-ea__stream--rose { stroke: #ffd0f1; filter: drop-shadow(0 0 4px rgb(255 122 212 / 0.75)); }
+.dream-ea__stream--white { stroke: #f6fffc; }
+.dream-ea__drift { animation: mecha-dream-drift var(--drift, 9s) ease-in-out var(--drift-delay, 0s) infinite alternate; will-change: transform; }
+.dream-entrance__portal {
+  position: absolute;
+  left: 50%;
+  top: 47.5%;
+  z-index: 3;
+  width: min(74vw, 880px);
+  height: min(74vw, 880px);
+  transform: translate(-50%, -50%) scale(0.28) rotate(-42deg);
+  opacity: 0;
+  pointer-events: none;
+  animation: mecha-dream-portal 7600ms linear both;
+  will-change: transform, opacity;
+}
+.dream-entrance__portal > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+@keyframes mecha-dream-portal {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.24) rotate(-42deg); }
+  13% { opacity: 1; transform: translate(-50%, -50%) scale(1.02) rotate(0deg); }
+  34% { opacity: 1; transform: translate(-50%, -50%) scale(1.05) rotate(15deg); }
+  52% { opacity: 0.95; transform: translate(-50%, -50%) scale(1.1) rotate(32deg); }
+  69% { opacity: 0; transform: translate(-50%, -50%) scale(1.66) rotate(76deg); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.8) rotate(92deg); }
+}
+.dream-portal__spin { transform-box: fill-box; transform-origin: center; backface-visibility: hidden; will-change: transform; }
+.dream-portal__spin--outer { animation: mecha-dream-spin 28s linear infinite; }
+.dream-portal__spin--mid { animation: mecha-dream-spin-rev 20s linear infinite; }
+.dream-portal__spin--inner { animation: mecha-dream-spin 12s linear infinite; }
+.dream-portal__petal { fill: rgb(104 245 208 / 0.06); stroke: url(#mechaDreamPortalPetals); stroke-width: 1.7; }
+.dream-portal__petal--mid { fill: rgb(255 174 122 / 0.07); stroke: rgb(255 191 146 / 0.72); }
+.dream-portal__petal--inner { fill: rgb(255 122 212 / 0.1); stroke: rgb(255 163 229 / 0.8); }
+.dream-portal__vein { fill: none; stroke: rgb(220 255 247 / 0.55); stroke-width: 1.2; stroke-linecap: round; }
+.dream-portal__ring { fill: none; stroke: rgb(179 246 237 / 0.55); stroke-width: 1.6; }
+.dream-portal__ring--dotted { stroke-dasharray: 2 12; stroke: rgb(196 249 241 / 0.6); }
+.dream-portal__ring--warm { stroke: rgb(255 188 145 / 0.72); stroke-dasharray: 36 16 4 16; }
+.dream-portal__ring--rose { stroke: rgb(255 155 226 / 0.7); stroke-dasharray: 5 13; }
+.dream-portal__iris { fill: url(#mechaDreamPortalIris); }
+.dream-portal__core { fill: url(#mechaDreamPortalCore); }
+.dream-portal__slit { fill: rgb(6 11 26 / 0.86); }
+.dream-portal__lash { fill: none; stroke: rgb(227 255 250 / 0.7); stroke-width: 1.4; stroke-linecap: round; }
+.dream-entrance__title {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  z-index: 5;
+  width: min(94vw, 1100px);
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+  pointer-events: none;
+  animation: mecha-dream-title-dissolve 1500ms cubic-bezier(0.45, 0, 0.7, 0.35) 3900ms both;
+  will-change: opacity, transform, filter;
+}
+@keyframes mecha-dream-title-dissolve {
+  0% { opacity: 1; filter: blur(0); transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; filter: blur(9px); transform: translate(-50%, -54%) scale(1.035); }
+}
+.dream-et__eyebrow {
+  display: block;
+  font-family: "Cascadia Mono", "Consolas", "Bahnschrift", monospace;
+  font-size: clamp(11px, 1.15vw, 17px);
+  letter-spacing: 0.44em;
+  color: rgb(188 248 236 / 0.86);
+  text-shadow: 0 0 15px rgb(104 245 208 / 0.42);
+  opacity: 0;
+  animation: mecha-dream-caption-in 900ms cubic-bezier(0.16, 0.7, 0.24, 1) 760ms both;
+}
+.dream-et__main {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.04em;
+  font-size: clamp(72px, 11.2vw, 178px);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  font-family: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+}
+.dream-et__main i {
+  display: inline-block;
+  font-style: normal;
+  background: linear-gradient(116deg, #fbfffc 0%, #a5ffeb 24%, #ffd0aa 50%, #ff9ee4 73%, #d9cdff 92%, #fbfffc 100%);
+  background-size: 230% 100%;
+  background-position: calc(var(--ci, 0) * 26%) 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 20px rgb(104 245 208 / 0.32)) drop-shadow(0 0 46px rgb(255 122 212 / 0.22));
+  opacity: 0;
+  transform: translate3d(0, 40px, 0) scale(0.86);
+  filter: blur(9px) drop-shadow(0 0 20px rgb(104 245 208 / 0.32));
+  animation: mecha-dream-char-in 820ms cubic-bezier(0.16, 0.74, 0.24, 1) calc(980ms + var(--ci, 0) * 155ms) both;
+  will-change: transform, opacity, filter;
+}
+@keyframes mecha-dream-char-in {
+  0% { opacity: 0; transform: translate3d(0, 44px, 0) scale(0.82); filter: blur(10px) drop-shadow(0 0 20px rgb(104 245 208 / 0.32)); }
+  55% { opacity: 1; }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0) drop-shadow(0 0 20px rgb(104 245 208 / 0.32)) drop-shadow(0 0 46px rgb(255 122 212 / 0.22)); }
+}
+.dream-et__rule {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(62vw, 660px);
+  height: 14px;
+  opacity: 0;
+  animation: mecha-dream-rule-in 1100ms cubic-bezier(0.16, 0.7, 0.24, 1) 1300ms both;
+}
+.dream-et__rule::before,
+.dream-et__rule::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(159 255 236 / 0.8), rgb(255 183 147 / 0.7));
+}
+.dream-et__rule::after { background: linear-gradient(90deg, rgb(255 183 147 / 0.7), rgb(255 159 228 / 0.72), transparent); }
+.dream-et__rule i {
+  width: 11px;
+  height: 11px;
+  transform: rotate(45deg);
+  background: #e5fff9;
+  box-shadow: 0 0 12px #68f5d0, 0 0 26px rgb(255 122 212 / 0.6);
+}
+@keyframes mecha-dream-rule-in {
+  0% { opacity: 0; transform: scaleX(0.12); }
+  100% { opacity: 1; transform: scaleX(1); }
+}
+.dream-et__sub {
+  display: block;
+  padding-left: 0.46em;
+  font-family: "Cascadia Mono", "Consolas", "Bahnschrift", monospace;
+  font-size: clamp(11px, 1.2vw, 18px);
+  letter-spacing: 0.46em;
+  color: rgb(232 215 255 / 0.88);
+  text-shadow: 0 0 13px rgb(255 122 212 / 0.4);
+  opacity: 0;
+  animation: mecha-dream-caption-in 1000ms cubic-bezier(0.16, 0.7, 0.24, 1) 1520ms both;
+}
+@keyframes mecha-dream-caption-in {
+  0% { opacity: 0; transform: translate3d(0, 12px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+.mecha-dream-entrance__veil {
+  z-index: 6;
+  background:
+    radial-gradient(52% 78% at 100% 50%, rgb(164 255 236 / 0.36) 0%, rgb(255 160 226 / 0.16) 34%, transparent 74%),
+    linear-gradient(90deg, transparent 55%, rgb(255 255 255 / 0.08) 100%);
+  mix-blend-mode: screen;
+  opacity: 0;
+  animation: mecha-dream-reveal-veil 7600ms ease both;
+  will-change: opacity;
+}
+@keyframes mecha-dream-reveal-veil {
+  0%, 61% { opacity: 0; }
+  68% { opacity: 0.85; }
+  84% { opacity: 0.3; }
+  100% { opacity: 0; }
+}
+.mecha-dream-entrance__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Host surfaces: keep the dreamfield visible through every layout layer while
+   keeping labels readable. Mirrors the multi-layer display:contents roots in
+   current DSH builds. */
+html[data-mecha-theme="dream"] .mecha-host-frame > [class*="_sidebarCol"],
+html[data-mecha-theme="dream"] .mecha-host-frame > [class*="_centerCol"],
+html[data-mecha-theme="dream"] .mecha-host-frame > [class*="_rightbarCol"],
+html[data-mecha-theme="dream"] .mecha-host-frame > [class*="_bottomRow"] {
+  position: relative;
+  z-index: 1;
+}
+html[data-mecha-theme="dream"] .mecha-host-frame > [class*="_sidebarCol"] {
+  background: linear-gradient(180deg, rgb(10 15 33 / 0.58), rgb(8 12 28 / 0.48) 54%, rgb(12 17 37 / 0.56)) !important;
+  border-right-color: rgb(113 238 215 / 0.16) !important;
+  backdrop-filter: blur(4px);
+}
+html[data-mecha-theme="dream"] .mecha-host-frame > [class*="_centerCol"] {
+  background: rgb(8 11 24 / 0.20) !important;
+}
+html[data-mecha-theme="dream"] .mecha-host-frame > [class*="_rightbarCol"] {
+  background: rgb(9 13 30 / 0.42) !important;
+  border-left-color: rgb(113 238 215 / 0.14) !important;
+  backdrop-filter: blur(4px);
+}
+html[data-mecha-theme="dream"] .mecha-host-frame > [class*="_bottomRow"] {
+  background: rgb(8 11 25 / 0.52) !important;
+  border-top-color: rgb(113 238 215 / 0.14) !important;
+}
+html[data-mecha-theme="dream"] .mecha-host-frame::before {
+  z-index: 1 !important;
+  background: radial-gradient(120% 80% at 64% 42%, transparent 34%, rgb(4 7 18 / 0.34) 100%) !important;
+}
+html[data-mecha-theme="dream"] .mecha-host-frame > [class*="_sidebarCol"] > [class*="_root"],
+html[data-mecha-theme="dream"] .mecha-host-frame > [class*="_sidebarCol"] > div > [class*="_root"],
+html[data-mecha-theme="dream"] .mecha-host-frame > [class*="_centerCol"] > [class*="_mainPanel"] > [class*="_root"],
+html[data-mecha-theme="dream"] .mecha-host-frame > [class*="_centerCol"] > [class*="_mainPanel"] > div > [class*="_root"],
+html[data-mecha-theme="dream"] .mecha-host-frame > [class*="_centerCol"] > [class*="_mainPanel"] > div > div > [class*="_root"],
+html[data-mecha-theme="dream"] .mecha-host-frame > [class*="_rightbarCol"] > [class*="_root"],
+html[data-mecha-theme="dream"] .mecha-host-frame > [class*="_rightbarCol"] > div > [class*="_root"],
+html[data-mecha-theme="dream"] .mecha-host-frame > [class*="_bottomRow"] > [class*="_root"],
+html[data-mecha-theme="dream"] .mecha-host-frame > [class*="_bottomRow"] > div > [class*="_root"] {
+  background: transparent !important;
+}
+
+/* FUTURE // ORBITAL AEGIS BOOT: the daily entrance ceremony (white-cyan holo field). */
+.mecha-future-entrance {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483200;
+  overflow: hidden;
+  pointer-events: auto;
+  cursor: progress;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  clip-path: inset(0 0 0 0);
+  background: #eaf6ff;
+  color: #0b4a9c;
+  font-family: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+  animation: mecha-future-entrance-exit 7000ms linear both;
+  will-change: clip-path;
+}
+@keyframes mecha-future-entrance-exit {
+  0%, 93% { clip-path: inset(0 0 0 0); opacity: 1; }
+  100% { clip-path: inset(0 0 0 100%); opacity: 1; }
+}
+.mecha-future-entrance__scene,
+.mecha-future-entrance__scene > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.future-es__svg { display: block; width: 100%; height: 100%; }
+.future-es__gridline { stroke: #136fd8; stroke-opacity: 0.14; stroke-width: 1; }
+.future-es__rail { fill: none; stroke: #0062e6; stroke-opacity: 0.26; stroke-width: 1.3; }
+.future-es__rail-hot { fill: none; stroke: #e83e8c; stroke-opacity: 0.32; stroke-width: 1.4; }
+.future-es__hudline { fill: none; stroke: #0c63d8; stroke-opacity: 0.30; stroke-width: 1.2; }
+.future-es__hudtick { fill: #0b64df; fill-opacity: 0.46; }
+.future-es__label { font-family: "Cascadia Mono", "Consolas", "Bahnschrift", monospace; font-size: 13px; font-weight: 600; letter-spacing: 2.4px; fill: #104f9d; fill-opacity: 0.82; }
+.future-es__label--accent { fill: #d52b78; fill-opacity: 0.82; }
+.future-es__orbit { transform-origin: 800px 500px; animation: mecha-future-orbit-in 1500ms cubic-bezier(0.16, 0.78, 0.22, 1) both; }
+@keyframes mecha-future-orbit-in {
+  0% { opacity: 0; transform: scale(0.86) rotate(-14deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+.future-es__ring { fill: none; vector-effect: non-scaling-stroke; transform-origin: 800px 500px; }
+.future-es__ring--outer { stroke: #0062e6; stroke-width: 2.4; stroke-opacity: 0.72; stroke-dasharray: 280 34 132 26 62 20; animation: mecha-future-spin 16s linear infinite; }
+.future-es__ring--fine { stroke: #00a0dc; stroke-width: 1.5; stroke-opacity: 0.7; stroke-dasharray: 8 12; animation: mecha-future-spin-rev 26s linear infinite; }
+.future-es__ring--mid { stroke: #0085e8; stroke-width: 3.2; stroke-opacity: 0.7; stroke-dasharray: 116 24 42 16; animation: mecha-future-spin-rev 11s linear infinite; }
+.future-es__ring--inner { stroke: #009fd8; stroke-width: 1.2; stroke-opacity: 0.6; stroke-dasharray: 3 8; animation: mecha-future-spin 9s linear infinite; }
+.future-es__ring--hot { stroke: #e83e8c; stroke-width: 4; stroke-opacity: 0.74; stroke-dasharray: 46 560; stroke-linecap: round; animation: mecha-future-spin 7s linear infinite; }
+.future-es__tick { stroke: #0b5fd6; stroke-opacity: 0.66; stroke-width: 2; stroke-linecap: round; }
+.future-es__tick--major { stroke: #008ad8; stroke-opacity: 0.85; stroke-width: 3; }
+.future-es__node { fill: #ffffff; stroke: #0062e6; stroke-width: 2.4; }
+.future-es__node--hot { fill: #e83e8c; stroke: #ffffff; stroke-width: 1.4; }
+.future-es__node--cyan { fill: #23d9ff; stroke: #ffffff; stroke-width: 1.4; }
+.future-es__bracket { fill: none; stroke: #0062e6; stroke-opacity: 0.45; stroke-width: 2; stroke-linecap: round; }
+.future-es__diamond { fill: none; stroke: #008fda; stroke-opacity: 0.55; stroke-width: 2; }
+.future-es__head { animation: mecha-future-head-in 1350ms cubic-bezier(0.16, 0.78, 0.22, 1) 160ms both; }
+@keyframes mecha-future-head-in {
+  0% { opacity: 0; transform: scale(0.78); filter: blur(10px); }
+  62% { opacity: 1; }
+  100% { opacity: 1; transform: scale(1); filter: blur(0); }
+}
+.future-es__pulse { fill: none; stroke: #22cbff; stroke-width: 2.2; opacity: 0; transform-origin: 0 0; animation: mecha-future-pulse 2.8s ease-out 1s infinite; }
+@keyframes mecha-future-pulse {
+  0% { opacity: 0.62; transform: scale(0.78); }
+  78%, 100% { opacity: 0; transform: scale(1.42); }
+}
+.future-es__head-halo { fill: none; stroke: #0b79e6; stroke-opacity: 0.42; stroke-width: 1.8; stroke-dasharray: 4 14; transform-origin: 0 0; animation: mecha-future-spin 28s linear infinite; }
+.future-es__shield { fill: rgb(255 255 255 / 0.18); stroke: #0062e6; stroke-opacity: 0.48; stroke-width: 2.4; stroke-linejoin: round; stroke-dasharray: 520 60 120 40; transform-origin: 0 0; animation: mecha-future-spin-rev 24s linear infinite; }
+.future-es__skull { animation: mecha-future-skull 4.2s ease-in-out infinite; }
+@keyframes mecha-future-skull {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-4px); }
+}
+.future-es__antenna { fill: none; stroke: #0062e6; stroke-width: 5; stroke-linecap: round; }
+.future-es__shell { filter: drop-shadow(0 8px 14px rgb(0 80 190 / 0.16)); }
+.future-es__fins { fill: #e7f6ff; stroke: #0062e6; stroke-width: 5; stroke-linejoin: round; }
+.future-es__eyes { fill: url(#mechaFeEye); filter: drop-shadow(0 0 8px rgb(24 214 255 / 0.85)); animation: mecha-future-eyes 1.6s ease-in-out 0.55s infinite alternate; }
+@keyframes mecha-future-eyes {
+  0% { opacity: 0.76; }
+  100% { opacity: 1; filter: drop-shadow(0 0 14px rgb(24 214 255 / 1)); }
+}
+.future-es__scan { stroke: #14d4ff; stroke-width: 5; stroke-linecap: round; stroke-opacity: 0.82; filter: drop-shadow(0 0 8px rgb(20 212 255 / 0.9)); animation: mecha-future-headscan 1.9s cubic-bezier(0.4, 0, 0.6, 1) 0.8s infinite; }
+@keyframes mecha-future-headscan {
+  0% { opacity: 0; transform: translateY(0px); }
+  12% { opacity: 0.9; }
+  82% { opacity: 0.8; }
+  100% { opacity: 0; transform: translateY(250px); }
+}
+.future-es__mote { fill: #1db7ff; }
+.future-es__mote--hot { fill: #e83e8c; }
+.future-es__mote--cyan { fill: #48e3ff; animation: mecha-future-mote 3s ease-in-out infinite alternate; }
+@keyframes mecha-future-mote {
+  0% { opacity: 0.2; transform: translateY(8px) scale(0.7); }
+  100% { opacity: 0.9; transform: translateY(-12px) scale(1.15); }
+}
+.future-es__sweep { fill: none; stroke: #0f7ee8; stroke-opacity: 0.02; stroke-width: 1.5; animation: mecha-future-vec-fade 3.2s ease-in-out infinite; }
+@keyframes mecha-future-vec-fade {
+  0%, 100% { stroke-opacity: 0.18; }
+  50% { stroke-opacity: 0.62; }
+}
+.future-es__flare { animation: mecha-future-flare 4.6s ease-in-out 0.25s infinite alternate; }
+@keyframes mecha-future-flare {
+  0% { opacity: 0.25; }
+  100% { opacity: 0.62; }
+}
+.mecha-future-entrance__flare {
+  position: absolute;
+  inset: -20%;
+  z-index: 1;
+  pointer-events: none;
+  background: conic-gradient(from 18deg at 50% 50%, transparent 0deg, rgb(0 157 216 / 0.10) 26deg, transparent 64deg, rgb(232 62 140 / 0.07) 134deg, transparent 178deg, rgb(0 98 230 / 0.10) 256deg, transparent 308deg);
+  mix-blend-mode: multiply;
+  opacity: 0.55;
+  animation: mecha-future-halo-spin 11s linear infinite;
+}
+@keyframes mecha-future-halo-spin { to { transform: rotate(360deg); } }
+.mecha-future-entrance__scan {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -20%;
+  height: 150px;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent 0%, rgb(28 167 255 / 0.10) 40%, rgb(255 255 255 / 0.62) 50%, rgb(28 167 255 / 0.08) 59%, transparent 100%);
+  mix-blend-mode: screen;
+  animation: mecha-future-bigscan 3.1s cubic-bezier(0.36, 0, 0.22, 1) 0.55s infinite;
+}
+@keyframes mecha-future-bigscan {
+  0% { transform: translateY(0); opacity: 0; }
+  10% { opacity: 0.9; }
+  85% { opacity: 0.55; }
+  100% { transform: translateY(126vh); opacity: 0; }
+}
+.mecha-future-entrance__frame {
+  position: absolute;
+  inset: 20px;
+  z-index: 4;
+  border: 1px solid rgb(0 98 230 / 0.25);
+  pointer-events: none;
+  clip-path: polygon(0 0, 84px 0, 84px 1px, 1px 1px, 1px 84px, 0 84px, 0 0, 100% 0, 100% 84px, calc(100% - 1px) 84px, calc(100% - 1px) 1px, calc(100% - 84px) 1px, calc(100% - 84px) 0, 100% 0, 100% 100%, calc(100% - 84px) 100%, calc(100% - 84px) calc(100% - 1px), calc(100% - 1px) calc(100% - 1px), calc(100% - 1px) calc(100% - 84px), 100% calc(100% - 84px), 100% 100%, 0 100%, 0 calc(100% - 84px), 1px calc(100% - 84px), 1px calc(100% - 1px), 84px calc(100% - 1px), 84px 100%, 0 100%, 0 0);
+}
+.mecha-future-entrance__hud {
+  position: absolute;
+  left: 38px;
+  right: 38px;
+  top: 30px;
+  z-index: 4;
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  font-family: "Cascadia Mono", "Consolas", "Bahnschrift", monospace;
+  font-size: clamp(10px, 0.9vw, 13px);
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  color: rgb(9 65 145 / 0.78);
+  pointer-events: none;
+  opacity: 0;
+  animation: mecha-future-ui-in 700ms ease-out 260ms both;
+}
+.mecha-future-entrance__telemetry {
+  position: absolute;
+  left: 38px;
+  right: 38px;
+  bottom: 30px;
+  z-index: 4;
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  font-family: "Cascadia Mono", "Consolas", "Bahnschrift", monospace;
+  font-size: clamp(10px, 0.9vw, 13px);
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  color: rgb(9 65 145 / 0.78);
+  pointer-events: none;
+  opacity: 0;
+  animation: mecha-future-ui-in 700ms ease-out 540ms both;
+}
+@keyframes mecha-future-ui-in {
+  0% { opacity: 0; transform: translateY(-8px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+.mecha-future-entrance__title {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 5;
+  width: 96vw;
+  text-align: center;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  animation: mecha-future-title-out 1050ms cubic-bezier(0.48, 0, 0.72, 0.24) 5300ms both;
+}
+@keyframes mecha-future-title-out {
+  0% { opacity: 1; filter: blur(0); transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; filter: blur(9px); transform: translate(-50%, -53%) scale(1.035); }
+}
+.future-et__eyebrow {
+  display: block;
+  margin-bottom: 16px;
+  font-family: "Cascadia Mono", "Consolas", "Bahnschrift", monospace;
+  font-size: clamp(11px, 1.15vw, 17px);
+  font-weight: 700;
+  letter-spacing: 0.42em;
+  color: #0a4fa4;
+  text-shadow: 0 0 16px rgb(0 159 216 / 0.34);
+  opacity: 0;
+  animation: mecha-future-caption-in 760ms cubic-bezier(0.16, 0.72, 0.24, 1) 880ms both;
+}
+@keyframes mecha-future-caption-in {
+  0% { opacity: 0; letter-spacing: 0.64em; }
+  100% { opacity: 1; letter-spacing: 0.42em; }
+}
+.future-et__main {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.02em;
+  font-size: clamp(82px, 12.6vw, 194px);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0.015em;
+  white-space: nowrap;
+}
+.future-et__main i {
+  display: inline-block;
+  font-style: normal;
+  background: linear-gradient(180deg, #07255d 0%, #0050cc 34%, #008fe0 64%, #52e2ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-stroke: 0.5px rgb(255 255 255 / 0.34);
+  filter: drop-shadow(0 6px 0 rgb(255 255 255 / 0.86)) drop-shadow(0 0 22px rgb(0 131 255 / 0.38)) drop-shadow(0 0 48px rgb(0 208 255 / 0.26));
+  opacity: 0;
+  transform: translate3d(0, 52px, 0) scale(1.16);
+  animation: mecha-future-char-in 680ms cubic-bezier(0.16, 0.8, 0.22, 1) calc(980ms + var(--ci, 0) * 95ms) both;
+  will-change: transform, opacity, filter;
+}
+@keyframes mecha-future-char-in {
+  0% { opacity: 0; transform: translate3d(0, 54px, 0) scale(1.16); filter: blur(9px) drop-shadow(0 0 22px rgb(0 131 255 / 0.2)); }
+  58% { opacity: 1; }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: drop-shadow(0 6px 0 rgb(255 255 255 / 0.86)) drop-shadow(0 0 22px rgb(0 131 255 / 0.38)) drop-shadow(0 0 48px rgb(0 208 255 / 0.26)); }
+}
+.future-et__sub {
+  display: block;
+  margin-top: 18px;
+  font-family: "Cascadia Mono", "Consolas", "Bahnschrift", monospace;
+  font-size: clamp(11px, 1.2vw, 18px);
+  font-weight: 700;
+  letter-spacing: 0.5em;
+  color: #0750a6;
+  text-shadow: 0 0 16px rgb(0 159 216 / 0.3);
+  opacity: 0;
+  animation: mecha-future-ui-in 800ms ease-out 1320ms both;
+}
+
+/* SYNTH // THUNDER PROTOCOL: violet storm, hot-pink arc lightning and a
+   glitching title. The overlay fades in its last beat; timers are safety net. */
+.mecha-synth-entrance {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483200;
+  overflow: hidden;
+  pointer-events: auto;
+  cursor: progress;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  background:
+    radial-gradient(ellipse at 50% 48%, #2e0c66 0%, #19073d 38%, #0b0420 73%, #04020c 100%);
+  color: #f5e9ff;
+  font-family: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+  animation: mecha-synth-entrance-out 7200ms linear both;
+  will-change: opacity, filter;
+}
+@keyframes mecha-synth-entrance-out {
+  0%, 86% { opacity: 1; filter: brightness(1) contrast(1); transform: scale(1); }
+  92% { opacity: 1; filter: brightness(1.35) contrast(1.08); transform: scale(1.012); }
+  100% { opacity: 0; filter: brightness(1.18) contrast(1.04); transform: scale(1.03); }
+}
+.mecha-synth-entrance__sky {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(56% 42% at 50% 46%, rgb(152 78 255 / 0.32), transparent 70%),
+    radial-gradient(42% 32% at 16% 24%, rgb(69 27 180 / 0.42), transparent 72%),
+    radial-gradient(42% 34% at 86% 70%, rgb(207 57 219 / 0.22), transparent 72%),
+    linear-gradient(180deg, rgb(7 2 22 / 0.78) 0%, transparent 26%, transparent 70%, rgb(6 2 18 / 0.82) 100%);
+}
+.mecha-synth-entrance__storm,
+.mecha-synth-entrance__storm > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.mecha-synth-entrance__storm { z-index: 1; pointer-events: none; }
+.synth-es__svg { display: block; width: 100%; height: 100%; }
+.synth-es__skyglow {
+  transform-origin: 800px 420px;
+  animation: mecha-synth-glow 4.6s ease-in-out infinite;
+}
+@keyframes mecha-synth-glow {
+  0%, 100% { opacity: 0.5; }
+  39% { opacity: 0.86; }
+  44% { opacity: 0.45; }
+  49% { opacity: 0.92; }
+  56% { opacity: 0.58; }
+  78% { opacity: 0.74; }
+}
+.synth-es__gridline { stroke: #c17cff; stroke-opacity: 0.10; stroke-width: 1; }
+.synth-es__hz { fill: none; stroke: #b266ff; stroke-opacity: 0.18; stroke-width: 1.2; }
+.synth-es__hz--hot { stroke: #ff58dd; stroke-opacity: 0.22; }
+.synth-es__cloud { transform-box: fill-box; transform-origin: 50% 50%; }
+.synth-es__cloud--back {
+  fill: url(#mechaSesCloudBack);
+  animation: mecha-synth-cloud 9s ease-in-out infinite alternate;
+}
+.synth-es__cloud--front {
+  fill: url(#mechaSesCloudFront);
+  animation: mecha-synth-cloud 7s ease-in-out -2.4s infinite alternate-reverse;
+}
+.synth-es__cloud--low { fill: url(#mechaSesCloudLow); opacity: 0.9; animation: mecha-synth-cloud 11s ease-in-out -4s infinite alternate; }
+@keyframes mecha-synth-cloud {
+  0% { transform: translateX(-18px); }
+  100% { transform: translateX(18px); }
+}
+.synth-es__orbit {
+  transform-origin: 800px 500px;
+  animation: mecha-synth-spin 28s linear infinite;
+}
+@keyframes mecha-synth-spin { to { transform: rotate(360deg); } }
+@keyframes mecha-synth-spin-rev { to { transform: rotate(-360deg); } }
+.synth-es__ring { fill: none; vector-effect: non-scaling-stroke; }
+.synth-es__ring--outer { stroke: #f06aff; stroke-width: 2.2; stroke-opacity: 0.7; stroke-dasharray: 300 32 118 24 54 20; }
+.synth-es__ring--fine { stroke: #bc91ff; stroke-width: 1.3; stroke-opacity: 0.72; stroke-dasharray: 4 12; animation: mecha-synth-spin-rev 22s linear infinite; transform-origin: 800px 500px; }
+.synth-es__ring--mid { stroke: url(#mechaSesRing); stroke-width: 3; stroke-opacity: 0.78; stroke-dasharray: 142 28 56 16; }
+.synth-es__ring--inner { stroke: #da8cff; stroke-width: 1.4; stroke-opacity: 0.64; stroke-dasharray: 2 9; }
+.synth-es__ring--hot { stroke: #ff58d6; stroke-width: 4; stroke-opacity: 0.84; stroke-dasharray: 58 740; stroke-linecap: round; }
+.synth-es__tick { stroke: #c38aff; stroke-opacity: 0.55; stroke-width: 2; stroke-linecap: round; }
+.synth-es__tick--major { stroke: #ff78e8; stroke-opacity: 0.9; stroke-width: 3.2; }
+.synth-es__node { fill: #f3dcff; stroke: #a25bff; stroke-width: 2; }
+.synth-es__node--hot { fill: #ff76da; stroke: #fff3ff; stroke-width: 1.4; }
+.synth-es__node--cyan { fill: #7cecff; stroke: #ffffff; stroke-width: 1.3; }
+.synth-es__bolt {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: var(--blen, 2200);
+  stroke-dashoffset: var(--blen, 2200);
+  opacity: 0;
+  animation: mecha-synth-bolt 7200ms cubic-bezier(0.22, 0.72, 0.3, 1) var(--bd, 0ms) both;
+}
+.synth-es__bolt--hot {
+  stroke: #ff5edb;
+  stroke-width: 5.2;
+  filter: drop-shadow(0 0 5px #ff4acb) drop-shadow(0 0 16px rgb(198 80 255 / 0.82)) drop-shadow(0 0 36px rgb(255 79 211 / 0.35));
+}
+.synth-es__bolt--white {
+  stroke: #fff4ff;
+  stroke-width: 2.1;
+  filter: drop-shadow(0 0 5px #ffffff) drop-shadow(0 0 13px #e07cff);
+}
+.synth-es__bolt--violet {
+  stroke: #c59bff;
+  stroke-width: 2.6;
+  filter: drop-shadow(0 0 7px #9b62ff);
+}
+.synth-es__bolt--cyan {
+  stroke: #8be9ff;
+  stroke-width: 2.2;
+  filter: drop-shadow(0 0 7px #6ddcff);
+}
+@keyframes mecha-synth-bolt {
+  0% { stroke-dashoffset: var(--blen, 2200); opacity: 0; }
+  1.2% { opacity: 1; }
+  4.6% { stroke-dashoffset: 0; opacity: 1; }
+  6.4% { opacity: 0.26; }
+  8.1% { opacity: 1; }
+  12.5% { opacity: 0.62; }
+  16% { opacity: 1; }
+  32% { stroke-dashoffset: 0; opacity: 0.88; }
+  37% { opacity: 0.36; }
+  41% { opacity: 1; }
+  58% { stroke-dashoffset: 0; opacity: 0.78; }
+  73% { stroke-dashoffset: -2400; opacity: 0; }
+  100% { stroke-dashoffset: -2400; opacity: 0; }
+}
+.synth-es__sigil-bg { fill: url(#mechaSesSigilBg); stroke: #e3a8ff; stroke-width: 2.4; stroke-opacity: 0.82; filter: drop-shadow(0 0 18px rgb(192 104 255 / 0.55)); }
+.synth-es__sigil-ring { fill: none; stroke: #bc8cff; stroke-width: 1.6; stroke-opacity: 0.62; stroke-dasharray: 5 8; transform-origin: 0 0; animation: mecha-synth-spin 14s linear infinite; }
+.synth-es__sigil-rune { fill: url(#mechaSesBolt); filter: drop-shadow(0 0 8px #ff6ee2) drop-shadow(0 0 26px rgb(187 101 255 / 0.75)); animation: mecha-synth-sigil 2.4s ease-in-out infinite; transform-origin: 0 0; }
+@keyframes mecha-synth-sigil {
+  0%, 100% { opacity: 0.86; transform: scale(0.97); }
+  45% { opacity: 1; transform: scale(1.06); }
+  52% { opacity: 0.72; transform: scale(1); }
+}
+.synth-es__glyph { fill: none; stroke: #d5a8ff; stroke-opacity: 0.6; stroke-width: 1.4; stroke-linecap: round; }
+.synth-es__flare { fill: url(#mechaSesGlow); animation: mecha-synth-glow 3.8s ease-in-out infinite; }
+.mecha-synth-entrance__rounds {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(90deg, rgb(205 130 255 / 0.035) 0 1px, transparent 1px 86px),
+    linear-gradient(180deg, transparent 0%, transparent 48%, rgb(8 2 24 / 0.34) 100%);
+  mix-blend-mode: screen;
+}
+.mecha-synth-entrance__rain {
+  position: absolute;
+  inset: -10% -10%;
+  z-index: 2;
+  pointer-events: none;
+  background-image:
+    repeating-linear-gradient(102deg, transparent 0 68px, rgb(216 168 255 / 0.22) 68px 69px, transparent 69px 104px),
+    repeating-linear-gradient(102deg, transparent 0 143px, rgb(255 126 226 / 0.15) 143px 144px, transparent 144px 196px);
+  background-size: 280px 190px, 440px 300px;
+  opacity: 0.42;
+  animation: mecha-synth-rain 1.5s linear infinite;
+  mix-blend-mode: screen;
+}
+@keyframes mecha-synth-rain {
+  0% { background-position: 0 0, 0 0; opacity: 0.22; }
+  16% { opacity: 0.48; }
+  80% { opacity: 0.4; }
+  100% { background-position: 190px 620px, -240px 880px; opacity: 0.18; }
+}
+.mecha-synth-entrance__flash {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 42%, #fffaff 0%, #f2d3ff 23%, #b36bff 48%, rgb(112 44 220 / 0.42) 66%, transparent 84%);
+  mix-blend-mode: screen;
+  opacity: 0;
+  animation: mecha-synth-flash 7200ms linear both;
+}
+@keyframes mecha-synth-flash {
+  0%, 0.8% { opacity: 0; }
+  1.5% { opacity: 0.7; }
+  2.4% { opacity: 0.12; }
+  3.1% { opacity: 0.54; }
+  4% { opacity: 0.04; }
+  5.2% { opacity: 0.22; }
+  6% { opacity: 0; }
+  35.5% { opacity: 0; }
+  38% { opacity: 0.2; }
+  39.5% { opacity: 0.08; }
+  41.4% { opacity: 0.64; }
+  42.8% { opacity: 0.1; }
+  44.8% { opacity: 0.4; }
+  47.5% { opacity: 0; }
+  100% { opacity: 0; }
+}
+.mecha-synth-entrance__glitch {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(0deg, rgb(255 255 255 / 0.045) 0 1px, transparent 1px 4px),
+    linear-gradient(180deg, transparent 0 46%, rgb(255 93 219 / 0.06) 46% 46.4%, transparent 46.4% 100%);
+  mix-blend-mode: screen;
+  opacity: 0.68;
+  animation: mecha-synth-scan 7200ms steps(1, end) both;
+}
+@keyframes mecha-synth-scan {
+  0%, 60% { opacity: 0.52; transform: translateY(0); filter: none; }
+  63% { opacity: 0.9; transform: translateY(4px); filter: hue-rotate(18deg); }
+  64% { opacity: 0.46; transform: translateY(-2px); }
+  66% { opacity: 0.88; transform: translateY(8px); }
+  67% { opacity: 0.55; transform: translateY(0); }
+  86% { opacity: 0.72; }
+  90% { opacity: 0.95; transform: translateY(14px) skewX(1deg); }
+  92% { opacity: 0.5; transform: translateY(-5px); }
+  95% { opacity: 0.82; transform: translateY(0); }
+  100% { opacity: 0; }
+}
+.mecha-synth-entrance__frame {
+  position: absolute;
+  inset: 22px;
+  z-index: 5;
+  pointer-events: none;
+  border: 1px solid rgb(211 143 255 / 0.26);
+  box-shadow: inset 0 0 80px rgb(112 44 220 / 0.12);
+  clip-path: polygon(0 0, 92px 0, 92px 1px, 1px 1px, 1px 92px, 0 92px, 0 0, 100% 0, 100% 92px, calc(100% - 1px) 92px, calc(100% - 1px) 1px, calc(100% - 92px) 1px, calc(100% - 92px) 0, 100% 0, 100% 100%, calc(100% - 92px) 100%, calc(100% - 92px) calc(100% - 1px), calc(100% - 1px) calc(100% - 1px), calc(100% - 1px) calc(100% - 92px), 100% calc(100% - 92px), 100% 100%, 0 100%, 0 calc(100% - 92px), 1px calc(100% - 92px), 1px calc(100% - 1px), 92px calc(100% - 1px), 92px 100%, 0 100%, 0 0);
+  opacity: 0;
+  animation: mecha-synth-frame 7200ms linear both;
+}
+@keyframes mecha-synth-frame {
+  0% { opacity: 0; }
+  4% { opacity: 1; }
+  86% { opacity: 1; }
+  96% { opacity: 0.35; }
+  100% { opacity: 0; }
+}
+.mecha-synth-entrance__hud,
+.mecha-synth-entrance__telemetry {
+  position: absolute;
+  left: 38px;
+  right: 38px;
+  z-index: 6;
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  font-family: "Cascadia Mono", "Consolas", "Bahnschrift", monospace;
+  font-size: clamp(10px, 0.9vw, 13px);
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  color: rgb(222 180 255 / 0.76);
+  text-shadow: 0 0 12px rgb(160 82 255 / 0.5);
+  pointer-events: none;
+  opacity: 0;
+}
+.mecha-synth-entrance__hud { top: 30px; animation: mecha-synth-ui-in 700ms ease-out 340ms both; }
+.mecha-synth-entrance__telemetry { bottom: 30px; animation: mecha-synth-ui-in 700ms ease-out 1000ms both; color: rgb(255 173 236 / 0.74); }
+@keyframes mecha-synth-ui-in {
+  0% { opacity: 0; transform: translateY(-8px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+.mecha-synth-entrance__title {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 7;
+  width: 96vw;
+  text-align: center;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  animation: mecha-synth-title-out 1100ms cubic-bezier(0.5, 0, 0.72, 0.28) 4520ms both;
+}
+@keyframes mecha-synth-title-out {
+  0% { opacity: 1; filter: blur(0); transform: translate(-50%, -50%) skewX(0deg) scale(1); }
+  18% { opacity: 0.35; filter: blur(1px); transform: translate(-50%, -50%) skewX(5deg) scale(1.015); }
+  27% { opacity: 1; filter: none; transform: translate(-50%, -50%) skewX(-5deg) scale(1.015); }
+  37% { opacity: 0.55; transform: translate(-50%, -50%) skewX(3deg) scale(1.01); }
+  100% { opacity: 0; filter: blur(14px); transform: translate(-50%, -53%) skewX(-8deg) scale(1.08); }
+}
+.synth-et__eyebrow {
+  display: block;
+  margin-bottom: 14px;
+  font-family: "Cascadia Mono", "Consolas", "Bahnschrift", monospace;
+  font-size: clamp(11px, 1.12vw, 16px);
+  font-weight: 700;
+  letter-spacing: 0.42em;
+  color: #e5c4ff;
+  text-shadow: 0 0 14px rgb(196 120 255 / 0.72), 0 0 34px rgb(121 47 255 / 0.45);
+  opacity: 0;
+  animation: mecha-synth-caption-in 820ms cubic-bezier(0.16, 0.72, 0.24, 1) 820ms both;
+}
+@keyframes mecha-synth-caption-in {
+  0% { opacity: 0; letter-spacing: 0.7em; }
+  100% { opacity: 1; letter-spacing: 0.42em; }
+}
+.synth-et__main {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.025em;
+  font-size: clamp(76px, 11.8vw, 186px);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  transform: skew(-7deg);
+  filter: drop-shadow(0 0 30px rgb(117 42 255 / 0.48));
+}
+.synth-et__main i {
+  position: relative;
+  display: inline-block;
+  font-style: normal;
+  background: linear-gradient(180deg, #fff8ff 0%, #f1d0ff 26%, #b972ff 57%, #ff5cd6 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-stroke: 0.6px rgb(255 255 255 / 0.32);
+  filter: drop-shadow(0 0 3px rgb(255 255 255 / 0.92)) drop-shadow(0 0 20px rgb(195 95 255 / 0.9)) drop-shadow(0 0 48px rgb(255 79 211 / 0.58));
+  opacity: 0;
+  transform: translate3d(0, 48px, 0) skew(-3deg) scale(1.16);
+  animation: mecha-synth-char-in 720ms cubic-bezier(0.16, 0.86, 0.22, 1) calc(860ms + var(--ci, 0) * 105ms) both;
+  will-change: transform, opacity, filter;
+}
+.synth-et__main i::before,
+.synth-et__main i::after {
+  content: attr(data-ch);
+  position: absolute;
+  inset: 0;
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  pointer-events: none;
+  clip-path: inset(0 0 100% 0);
+  opacity: 0.82;
+  mix-blend-mode: screen;
+}
+.synth-et__main i::before {
+  color: #6ee9ff;
+  -webkit-text-fill-color: #6ee9ff;
+  -webkit-text-stroke: 0;
+  animation: mecha-synth-glitch-a 2.9s steps(1, end) infinite;
+}
+.synth-et__main i::after {
+  color: #ff4ac6;
+  -webkit-text-fill-color: #ff4ac6;
+  -webkit-text-stroke: 0;
+  animation: mecha-synth-glitch-b 2.2s steps(1, end) infinite;
+}
+@keyframes mecha-synth-glitch-a {
+  0%, 84%, 100% { clip-path: inset(0 0 100% 0); transform: translate(0, 0); }
+  86% { clip-path: inset(12% 0 63% 0); transform: translate(6px, -2px); }
+  89% { clip-path: inset(46% 0 30% 0); transform: translate(-7px, 1px); }
+  92% { clip-path: inset(74% 0 8% 0); transform: translate(5px, 2px); }
+  95% { clip-path: inset(28% 0 48% 0); transform: translate(-4px, -1px); }
+}
+@keyframes mecha-synth-glitch-b {
+  0%, 80%, 100% { clip-path: inset(100% 0 0 0); transform: translate(0, 0); }
+  82% { clip-path: inset(64% 0 14% 0); transform: translate(-6px, 2px); }
+  85% { clip-path: inset(22% 0 62% 0); transform: translate(7px, -2px); }
+  88% { clip-path: inset(50% 0 40% 0); transform: translate(-4px, 1px); }
+  91% { clip-path: inset(8% 0 82% 0); transform: translate(4px, 1px); }
+}
+@keyframes mecha-synth-char-in {
+  0% { opacity: 0; transform: translate3d(0, 56px, 0) skew(-7deg) scale(1.2); filter: blur(10px) drop-shadow(0 0 24px rgb(190 95 255 / 0.25)); }
+  58% { opacity: 1; }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) skew(-3deg) scale(1); filter: drop-shadow(0 0 3px rgb(255 255 255 / 0.92)) drop-shadow(0 0 20px rgb(195 95 255 / 0.9)) drop-shadow(0 0 48px rgb(255 79 211 / 0.58)); }
+}
+.synth-et__rule {
+  display: block;
+  width: min(700px, 66vw);
+  height: 2px;
+  margin: 18px auto 0;
+  background: linear-gradient(90deg, transparent 0%, rgb(185 116 255 / 0.65) 20%, #fff5ff 50%, rgb(255 92 214 / 0.72) 80%, transparent 100%);
+  box-shadow: 0 0 16px rgb(184 91 255 / 0.8), 0 0 42px rgb(255 79 211 / 0.32);
+  opacity: 0;
+  animation: mecha-synth-rule-in 760ms cubic-bezier(0.16, 0.78, 0.22, 1) 1320ms both;
+}
+@keyframes mecha-synth-rule-in {
+  0% { opacity: 0; transform: scaleX(0.24); }
+  58% { opacity: 0.7; }
+  100% { opacity: 0.9; transform: scaleX(1); }
+}
+.synth-et__sub {
+  display: block;
+  margin-top: 16px;
+  font-family: "Cascadia Mono", "Consolas", "Bahnschrift", monospace;
+  font-size: clamp(11px, 1.15vw, 17px);
+  font-weight: 700;
+  letter-spacing: 0.48em;
+  color: #e3bcff;
+  text-shadow: 0 0 14px rgb(183 104 255 / 0.66);
+  opacity: 0;
+  animation: mecha-synth-ui-in 800ms ease-out 1420ms both;
 }
 
 `;
@@ -3725,6 +6688,18 @@ html[data-mecha-theme] .mecha-trigger__mark {
     function useForm(form) {
       const subscribe = useCallback((cb) => form.subscribe(cb), [form]);
       const getSnapshot = useCallback(() => form.getSnapshot(), [form]);
+      return useSyncExternalStore(subscribe, getSnapshot);
+    }
+
+    function useEntranceState(bridge, source = 'entrance') {
+      const store = bridge && bridge[source];
+      const subscribe = useCallback((cb) => {
+        if (!store || typeof store.subscribe !== 'function') return () => {};
+        return store.subscribe(cb);
+      }, [store]);
+      const getSnapshot = useCallback(() => (
+        store && typeof store.getSnapshot === 'function' ? store.getSnapshot() : EMPTY_ENTRANCE_STATE
+      ), [store]);
       return useSyncExternalStore(subscribe, getSnapshot);
     }
 
@@ -3749,6 +6724,7 @@ html[data-mecha-theme] .mecha-trigger__mark {
       }, [pendingValue, persistedValue]);
       const displayValue = pendingValue || presetValue;
       const choose = useCallback((value) => {
+        if (bridge && bridge.entrance && typeof bridge.entrance.isLocked === 'function' && bridge.entrance.isLocked()) return;
         if (value === (desiredRef.current || displayValue)) return;
         if (!snapshot || snapshot.status !== 'ready' || !snapshot.writable) return;
         desiredRef.current = value;
@@ -3826,7 +6802,8 @@ html[data-mecha-theme] .mecha-trigger__mark {
       const [open, setOpen] = useState(false);
       const rootRef = useRef(null);
       const tone = statusTone(snapshot, busy, failed);
-      const disabled = !ready || !snapshot.writable;
+      const entrance = useEntranceState(bridge);
+      const disabled = !ready || !snapshot.writable || entrance.locked;
 
       useEffect(() => {
         if (!open) return undefined;
@@ -3841,6 +6818,10 @@ html[data-mecha-theme] .mecha-trigger__mark {
           document.removeEventListener('pointerdown', onDown, true);
         };
       }, [open]);
+
+      useEffect(() => {
+        if (entrance.locked) setOpen(false);
+      }, [entrance.locked]);
 
       const activeCode = activeDef ? activeDef.code : (ready && displayValue === 'off' ? 'OFF' : '···');
       const triggerLabel = `${t('dock.toggle')}${activeDef ? ' · ' + activeDef.code : ''}`;
@@ -3860,6 +6841,31 @@ html[data-mecha-theme] .mecha-trigger__mark {
           h('span', { className: 'mecha-tile__check', 'aria-hidden': true }, '◆')));
       }) : null;
 
+      const renderEntrance = (prefs, source, labelKey) => h('div', { className: 'mecha-panel__entrance' },
+        h('div', { className: 'mecha-panel__entrance-head' },
+          h('b', null, t(labelKey)),
+          h('span', { 'data-on': !prefs.disabled ? 'true' : 'false' },
+            prefs.disabled ? t('dock.entrance.statusOff')
+              : (prefs.loop ? t('dock.entrance.statusLoop') : t('dock.entrance.statusDaily')))),
+        h('div', { className: 'mecha-panel__entrance-grid' },
+          h('button', {
+            type: 'button', className: 'mecha-mini',
+            'data-on': !prefs.disabled ? 'true' : 'false',
+            'aria-pressed': !prefs.disabled,
+            disabled: prefs.locked,
+            title: t(labelKey + (prefs.disabled ? '.toggleOffTitle' : '.toggleOnTitle')),
+            onClick: () => bridge[source].toggleDisabled(),
+          }, t(prefs.disabled ? 'dock.entrance.disabledBtn' : 'dock.entrance.enabledBtn')),
+          h('button', {
+            type: 'button', className: 'mecha-mini',
+            'data-on': prefs.loop ? 'true' : 'false',
+            'data-muted': prefs.disabled ? 'true' : 'false',
+            'aria-pressed': prefs.loop,
+            disabled: prefs.locked,
+            title: t(labelKey + (prefs.loop ? '.loopOnTitle' : '.loopOffTitle')),
+            onClick: () => bridge[source].toggleLoop(),
+          }, t(prefs.loop ? 'dock.entrance.loopOnBtn' : 'dock.entrance.loopOffBtn'))));
+
       const panel = open ? h('div', {
         id: PANEL_ID, className: 'mecha-panel', role: 'group', 'aria-label': t('dock.panelLabel'),
       },
@@ -3871,6 +6877,7 @@ html[data-mecha-theme] .mecha-trigger__mark {
           h('span', { className: 'mecha-panel__dot', 'aria-hidden': true }),
           t('dock.live'))),
       h('div', { className: 'mecha-panel__grid' }, tiles),
+      renderEntrance(entrance, 'entrance', 'dock.entrance'),
       h('div', { className: 'mecha-panel__foot' },
         h('span', { className: 'mecha-panel__status', 'data-state': tone },
           h('i', { 'aria-hidden': true }),
@@ -3884,6 +6891,7 @@ html[data-mecha-theme] .mecha-trigger__mark {
         h('button', {
           type: 'button', className: 'mecha-trigger', 'aria-expanded': open,
           'aria-controls': PANEL_ID, 'aria-label': triggerLabel, title: triggerLabel,
+          disabled: entrance.locked,
           onClick: () => setOpen((value) => !value),
         },
         h('span', { className: 'mecha-trigger__mark', 'aria-hidden': true }, h(MechaMark, { size: 15 })),
@@ -5941,7 +8949,1249 @@ html[data-mecha-theme] .mecha-trigger__mark {
       '</svg>';
     }
 
+    function buildOceanEntranceVortexSvg() {
+      const cx = 800;
+      const cy = 480;
+      const spiral = (phase, inner, outer, turns, steps = 84) => {
+        const pts = [];
+        for (let i = 0; i <= steps; i += 1) {
+          const t = i / steps;
+          const angle = phase + Math.PI * 2 * turns * t;
+          const radius = inner + (outer - inner) * Math.pow(t, 0.86);
+          pts.push(`${i === 0 ? 'M' : 'L'} ${(cx + Math.cos(angle) * radius).toFixed(1)} ${(cy + Math.sin(angle) * radius * 0.56).toFixed(1)}`);
+        }
+        return pts.join(' ');
+      };
+      const arms = [0, 1, 2, 3].map((i) => {
+        const phase = i * Math.PI * 0.5;
+        return `<path class="ocean-vortex__halo" d="${spiral(phase, 58, 890, 0.92, 100)}"></path>` +
+          `<path class="ocean-vortex__core" d="${spiral(phase + 0.03, 62, 860, 0.9, 100)}"></path>`;
+      }).join('');
+      const fine = [0, 1, 2, 3].map((i) => {
+        const phase = i * Math.PI * 0.5 + Math.PI * 0.25;
+        return `<path class="ocean-vortex__fine" d="${spiral(phase, 96, 760, 0.74, 72)}"></path>`;
+      }).join('');
+      const nodes = [];
+      for (let i = 0; i < 14; i += 1) {
+        const arm = i % 4;
+        const t = 0.17 + (Math.floor(i / 4) * 0.21) + (arm % 2) * 0.05;
+        const angle = arm * Math.PI * 0.5 + Math.PI * 2 * 0.9 * t;
+        const radius = 62 + 800 * Math.pow(t, 0.86);
+        const x = (cx + Math.cos(angle) * radius).toFixed(1);
+        const y = (cy + Math.sin(angle) * radius * 0.56).toFixed(1);
+        nodes.push(`<circle class="ocean-vortex__node" cx="${x}" cy="${y}" r="${2.2 + (i % 3) * 0.6}" style="--nd:${180 + (i * 173) % 1700}ms"></circle>`);
+      }
+      const ripples = [0, 1, 2, 3].map((i) =>
+        `<circle class="ocean-ripple" cx="${cx}" cy="${cy}" r="${72 + i * 58}" style="--rd:${i * 330}ms"></circle>`
+      ).join('');
+      return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+        '<defs>' +
+          '<radialGradient id="mechaOceanEntranceCore" cx="50%" cy="50%" r="50%">' +
+            '<stop offset="0%" stop-color="#c6efff" stop-opacity="0.36"></stop>' +
+            '<stop offset="42%" stop-color="#4c9cff" stop-opacity="0.18"></stop>' +
+            '<stop offset="100%" stop-color="#0b2b78" stop-opacity="0"></stop>' +
+          '</radialGradient>' +
+        '</defs>' +
+        '<ellipse cx="800" cy="480" rx="520" ry="300" fill="url(#mechaOceanEntranceCore)"></ellipse>' +
+        '<g class="ocean-vortex__spin">' +
+          '<ellipse cx="800" cy="480" rx="360" ry="202" fill="none" stroke="rgb(108 195 255 / 0.16)" stroke-width="1.2"></ellipse>' +
+          '<ellipse cx="800" cy="480" rx="590" ry="336" fill="none" stroke="rgb(108 195 255 / 0.11)" stroke-width="1.2" stroke-dasharray="3 18"></ellipse>' +
+          arms + fine + nodes.join('') +
+        '</g>' +
+        '<g transform="rotate(-10 800 480)">' + ripples + '</g>' +
+        '</svg>';
+    }
+
+    function buildOceanEntranceWavesSvg() {
+      const waveAt = (baseY, amp, phase, curve) => {
+        const pts = [];
+        for (let x = -120; x <= 1720; x += 46) {
+          const u = (x - 800) / 800;
+          const y = baseY + Math.sin(x * 0.0061 + phase) * amp
+            + Math.sin(x * 0.0142 + phase * 1.7) * amp * 0.32
+            + u * u * curve;
+          pts.push([x, y]);
+        }
+        return pts;
+      };
+      const lineOf = (pts) => pts.map(([x, y], i) => `${i === 0 ? 'M' : 'L'} ${x} ${y.toFixed(1)}`).join(' ');
+      const fillOf = (pts) => `${lineOf(pts)} L 1720 1100 L -120 1100 Z`;
+      const defs = '<defs>' +
+        '<linearGradient id="mechaOceanEntranceWaveA" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0%" stop-color="#7fcaff" stop-opacity="0.30"></stop>' +
+          '<stop offset="46%" stop-color="#2b74ec" stop-opacity="0.20"></stop>' +
+          '<stop offset="100%" stop-color="#0c2a7c" stop-opacity="0.06"></stop>' +
+        '</linearGradient>' +
+        '<linearGradient id="mechaOceanEntranceWaveB" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0%" stop-color="#4b91ff" stop-opacity="0.34"></stop>' +
+          '<stop offset="52%" stop-color="#1c4dca" stop-opacity="0.26"></stop>' +
+          '<stop offset="100%" stop-color="#081b5c" stop-opacity="0.12"></stop>' +
+        '</linearGradient>' +
+        '<linearGradient id="mechaOceanEntranceWaveC" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0%" stop-color="#1c449f" stop-opacity="0.62"></stop>' +
+          '<stop offset="42%" stop-color="#0b2469" stop-opacity="0.82"></stop>' +
+          '<stop offset="100%" stop-color="#030b24" stop-opacity="0.96"></stop>' +
+        '</linearGradient>' +
+      '</defs>';
+      const layers = [
+        { base: 690, amp: 24, phase: 0.4, curve: 20, grad: 'A', delay: 0, foam: 600 },
+        { base: 765, amp: 32, phase: 2.1, curve: 26, grad: 'B', delay: 150, foam: 760 },
+        { base: 842, amp: 42, phase: 3.9, curve: 32, grad: 'C', delay: 300, foam: 900 },
+      ];
+      const markup = layers.map((layer, i) =>
+        `<g class="ocean-wave-layer" style="--wave-delay:${layer.delay}ms">` +
+          `<path d="${fillOf(waveAt(layer.base, layer.amp, layer.phase, layer.curve))}" fill="url(#mechaOceanEntranceWave${layer.grad})"></path>` +
+          `<path class="ocean-wave__foam-halo" pathLength="100" d="${lineOf(waveAt(layer.base, layer.amp, layer.phase, layer.curve))}" style="--foam-delay:${layer.foam}ms"></path>` +
+          `<path class="ocean-wave__foam" pathLength="100" d="${lineOf(waveAt(layer.base - 1, layer.amp, layer.phase, layer.curve))}" style="--foam-delay:${layer.foam}ms"></path>` +
+          `<path class="ocean-wave__foam" pathLength="100" opacity="0.42" d="${lineOf(waveAt(layer.base + (i + 1) * 47, layer.amp * 0.8, layer.phase + 1.4, layer.curve))}" style="--foam-delay:${layer.foam + 360}ms"></path>` +
+        '</g>'
+      ).join('');
+      return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true">' +
+        defs + markup + '</svg>';
+    }
+
+    function buildOceanEntranceMantaSvg(uid) {
+      const body = 'M 322 110 C 302 104 286 94 266 82 C 222 54 160 24 58 18 C 78 42 96 66 108 88 C 114 99 113 106 104 110 C 113 114 114 121 108 132 C 96 154 78 178 58 202 C 160 196 222 166 266 138 C 286 126 302 116 322 110 Z';
+      const topEdge = 'M 322 110 C 302 104 286 94 266 82 C 222 54 160 24 58 18';
+      const bottomEdge = 'M 322 110 C 302 116 286 126 266 138 C 222 166 160 196 58 202';
+      return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 220" aria-hidden="true">' +
+        '<defs>' +
+          `<linearGradient id="mechaOceanEntranceManta-${uid}-body" x1="0%" y1="30%" x2="100%" y2="60%">` +
+            '<stop offset="0%" stop-color="#0b2b7e" stop-opacity="0.80"></stop>' +
+            '<stop offset="48%" stop-color="#2f77ef" stop-opacity="0.66"></stop>' +
+            '<stop offset="100%" stop-color="#9ee0ff" stop-opacity="0.88"></stop>' +
+          '</linearGradient>' +
+          `<radialGradient id="mechaOceanEntranceManta-${uid}-glow" cx="50%" cy="50%" r="50%">` +
+            '<stop offset="0%" stop-color="#7ad7ff" stop-opacity="0.42"></stop>' +
+            '<stop offset="100%" stop-color="#3d8bff" stop-opacity="0"></stop>' +
+          '</radialGradient>' +
+        '</defs>' +
+        `<ellipse cx="186" cy="110" rx="178" ry="84" fill="url(#mechaOceanEntranceManta-${uid}-glow)"></ellipse>` +
+        '<path class="ocean-manta__tail" d="M 114 101 C 84 105 46 108 4 110 C 46 112 84 115 114 119 Z"></path>' +
+        '<g class="ocean-manta__wings">' +
+          `<path class="ocean-manta__halo" d="${body}"></path>` +
+          `<path class="ocean-manta__body" d="${body}" fill="url(#mechaOceanEntranceManta-${uid}-body)"></path>` +
+          `<path class="ocean-manta__rim" d="${topEdge}"></path>` +
+          `<path class="ocean-manta__rim" d="${bottomEdge}"></path>` +
+          '<path class="ocean-manta__vein" d="M 304 110 C 248 110 180 110 116 110 M 276 110 C 226 86 156 54 86 30 M 272 112 C 222 92 150 66 72 44 M 276 108 C 226 134 156 166 86 190 M 272 106 C 222 126 150 152 72 174 M 240 110 C 206 96 164 76 122 56 M 240 110 C 206 124 164 144 122 164"></path>' +
+          '<path class="ocean-manta__cephalic" d="M 304 103 C 320 104 336 97 352 84 C 340 99 330 108 320 110 Z"></path>' +
+          '<path class="ocean-manta__cephalic" d="M 304 117 C 320 116 336 123 352 136 C 340 121 330 112 320 110 Z"></path>' +
+          '<circle class="ocean-manta__eye" cx="288" cy="104" r="2.1"></circle>' +
+          '<circle class="ocean-manta__eye" cx="288" cy="116" r="2.1"></circle>' +
+        '</g>' +
+        '<path class="ocean-manta__spark" d="M 268 14 L 276 24 M 288 8 L 293 20 M 78 14 L 83 26"></path>' +
+        '</svg>';
+    }
+
+    function buildOceanEntranceJellySvg(uid) {
+      const bell = 'M 42 136 C 42 88 74 58 110 58 C 146 58 178 88 178 136 C 163 146 147 142 133 136 C 123 131 118 144 110 144 C 102 144 97 131 87 136 C 73 142 57 146 42 136 Z';
+      const tentacles = [
+        'M 83 180 C 70 206 94 221 80 246 C 68 267 88 287 79 314',
+        'M 92 184 C 82 209 104 225 91 251 C 81 274 100 296 90 326',
+        'M 101 186 C 91 212 114 230 101 255 C 91 278 110 300 102 332',
+        'M 110 187 C 102 214 122 231 110 258 C 101 281 119 304 111 334',
+        'M 119 186 C 111 212 132 230 119 255 C 109 278 128 300 120 332',
+        'M 128 184 C 118 209 140 225 127 251 C 117 274 136 296 126 326',
+        'M 137 180 C 124 206 148 221 134 246 C 122 267 142 287 133 314',
+      ].map((d, i) => `<path class="ocean-jelly__tentacle" pathLength="100" d="${d}" stroke="url(#mechaOceanEntranceJelly-${uid}-tentacle)" style="animation-delay:${i * 140}ms"></path>`).join('');
+      const arms = [
+        'M 96 166 C 84 196 108 212 94 236 C 86 252 103 264 97 284',
+        'M 106 170 C 96 198 118 214 107 240 C 100 258 114 270 109 290',
+        'M 114 170 C 124 198 102 214 113 240 C 120 258 106 270 111 290',
+        'M 124 166 C 136 196 112 212 126 236 C 134 252 117 264 123 284',
+      ].map((d, i) => `<path class="ocean-jelly__arm" pathLength="100" d="${d}" stroke="url(#mechaOceanEntranceJelly-${uid}-arm)" style="animation-delay:${i * 120}ms"></path>`).join('');
+      return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 336" aria-hidden="true">' +
+        '<defs>' +
+          `<radialGradient id="mechaOceanEntranceJelly-${uid}-fill" cx="42%" cy="30%" r="74%">` +
+            '<stop offset="0%" stop-color="#e2f7ff" stop-opacity="0.86"></stop>' +
+            '<stop offset="44%" stop-color="#84d5ff" stop-opacity="0.62"></stop>' +
+            '<stop offset="78%" stop-color="#3d8bff" stop-opacity="0.34"></stop>' +
+            '<stop offset="100%" stop-color="#15368f" stop-opacity="0.16"></stop>' +
+          '</radialGradient>' +
+          `<radialGradient id="mechaOceanEntranceJelly-${uid}-core" cx="50%" cy="42%" r="58%">` +
+            '<stop offset="0%" stop-color="#c3f0ff" stop-opacity="0.64"></stop>' +
+            '<stop offset="58%" stop-color="#3d8bff" stop-opacity="0.18"></stop>' +
+            '<stop offset="100%" stop-color="#0c236c" stop-opacity="0"></stop>' +
+          '</radialGradient>' +
+          `<linearGradient id="mechaOceanEntranceJelly-${uid}-tentacle" x1="0" y1="0" x2="0" y2="1">` +
+            '<stop offset="0%" stop-color="#b9eaff" stop-opacity="0.86"></stop>' +
+            '<stop offset="64%" stop-color="#58aeff" stop-opacity="0.48"></stop>' +
+            '<stop offset="100%" stop-color="#2d6cff" stop-opacity="0.05"></stop>' +
+          '</linearGradient>' +
+          `<linearGradient id="mechaOceanEntranceJelly-${uid}-arm" x1="0" y1="0" x2="0" y2="1">` +
+            '<stop offset="0%" stop-color="#effbff" stop-opacity="0.9"></stop>' +
+            '<stop offset="100%" stop-color="#5ab6ff" stop-opacity="0.12"></stop>' +
+          '</linearGradient>' +
+          `<radialGradient id="mechaOceanEntranceJelly-${uid}-glow" cx="50%" cy="50%" r="50%">` +
+            '<stop offset="0%" stop-color="#7ad7ff" stop-opacity="0.42"></stop>' +
+            '<stop offset="100%" stop-color="#2d6cff" stop-opacity="0"></stop>' +
+          '</radialGradient>' +
+        '</defs>' +
+        `<circle class="ocean-jelly__glow" cx="110" cy="134" r="94" fill="url(#mechaOceanEntranceJelly-${uid}-glow)"></circle>` +
+        '<g class="ocean-jelly__tentacles">' + tentacles + '</g>' +
+        '<g class="ocean-jelly__arms">' + arms + '</g>' +
+        `<path class="ocean-jelly__halo" d="${bell}"></path>` +
+        '<g class="ocean-jelly__bell">' +
+          `<path class="ocean-jelly__body" d="${bell}" fill="url(#mechaOceanEntranceJelly-${uid}-fill)"></path>` +
+          '<ellipse cx="110" cy="116" rx="38" ry="25" fill="url(#mechaOceanEntranceJelly-${uid}-core)"></ellipse>' +
+          '<path class="ocean-jelly__rib" d="M 62 128 C 70 92 90 72 110 70 M 82 136 C 86 104 98 82 110 78 M 110 60 L 110 133 M 138 136 C 134 104 122 82 110 78 M 158 128 C 150 92 130 72 110 70 M 50 134 C 78 123 142 123 170 134"></path>' +
+          '<path class="ocean-jelly__rim" d="M 43 136 C 58 146 74 142 87 137 C 97 132 103 143 110 143 C 117 143 123 131 133 136 C 147 142 163 146 177 136"></path>' +
+          '<circle class="ocean-jelly__spark" cx="96" cy="99" r="2.2"></circle>' +
+          '<circle class="ocean-jelly__spark" cx="125" cy="88" r="1.7"></circle>' +
+          '<circle class="ocean-jelly__spark" cx="137" cy="112" r="2.1"></circle>' +
+          '<circle class="ocean-jelly__spark" cx="80" cy="116" r="1.6"></circle>' +
+        '</g>' +
+        '</svg>';
+    }
+
+    function buildOceanEntranceBubblesMarkup() {
+      let seed = 0x0cea4b71;
+      const rnd = () => {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        return seed / 4294967296;
+      };
+      const bubbles = [];
+      for (let i = 0; i < 28; i += 1) {
+        const x = (2.5 + rnd() * 95).toFixed(2);
+        const size = (3.2 + rnd() * 8.4).toFixed(1);
+        const dur = Math.round(2500 + rnd() * 2200);
+        const delay = Math.round(110 + rnd() * 2600);
+        const drift = Math.round((rnd() - 0.5) * 52);
+        bubbles.push(`<span class="ocean-bubble" style="--x:${x}%;--s:${size}px;--dur:${dur}ms;--delay:${delay}ms;--drift:${drift}px"></span>`);
+      }
+      return bubbles.join('');
+    }
+
+    function buildCryoEntranceWindSvg() {
+      const CX = 800;
+      const CY = 470;
+      let seed = 0x0c70f0a5;
+      const rnd = () => {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        return seed / 4294967296;
+      };
+      const f = (n) => (Math.round(n * 10) / 10).toString();
+      const layers = [
+        { count: 20, rMin: 96, rMax: 166, lenMin: 112, lenMax: 188, wMin: 0.7, wMax: 1.15, opMin: 0.36, opMax: 0.62, durMin: 1140, durMax: 1540, delayMax: 280, scaleMin: 2.35, scaleMax: 2.9, tones: ['ice', 'blue', 'cyan'] },
+        { count: 22, rMin: 74, rMax: 140, lenMin: 128, lenMax: 226, wMin: 1.05, wMax: 1.7, opMin: 0.5, opMax: 0.82, durMin: 960, durMax: 1360, delayMax: 400, scaleMin: 2.55, scaleMax: 3.25, tones: ['white', 'ice', 'cyan'] },
+        { count: 16, rMin: 50, rMax: 98, lenMin: 160, lenMax: 286, wMin: 1.55, wMax: 2.35, opMin: 0.62, opMax: 0.92, durMin: 840, durMax: 1180, delayMax: 500, scaleMin: 2.8, scaleMax: 3.55, tones: ['white', 'ice', 'cyan'] },
+      ];
+      const streaks = [];
+      for (const layer of layers) {
+        for (let i = 0; i < layer.count; i += 1) {
+          const angle = (i / layer.count) * 360 + (rnd() - 0.5) * (360 / layer.count) * 0.85;
+          const r0 = layer.rMin + rnd() * (layer.rMax - layer.rMin);
+          const len = layer.lenMin + rnd() * (layer.lenMax - layer.lenMin);
+          const bend = (rnd() - 0.5) * len * 0.5;
+          const sx = CX + r0;
+          const cx = CX + r0 + len * 0.52;
+          const cy = CY + bend;
+          const ex = CX + r0 + len;
+          const tone = layer.tones[Math.floor(rnd() * layer.tones.length)];
+          const spin = ((rnd() < 0.5 ? -1 : 1) * (2 + rnd() * 8)).toFixed(1);
+          const scale = (layer.scaleMin + rnd() * (layer.scaleMax - layer.scaleMin)).toFixed(2);
+          const opacity = (layer.opMin + rnd() * (layer.opMax - layer.opMin)).toFixed(2);
+          const dur = stretchCryoTime(layer.durMin + rnd() * (layer.durMax - layer.durMin));
+          const delay = stretchCryoTime(rnd() * layer.delayMax);
+          const width = (layer.wMin + rnd() * (layer.wMax - layer.wMin)).toFixed(2);
+          streaks.push(
+            `<g class="cryo-wind__streak" style="--cryo-angle:${angle.toFixed(1)}deg;--cryo-spin:${spin}deg;--cryo-scale:${scale};--cryo-dur:${dur}ms;--cryo-delay:${delay}ms;--cryo-opacity:${opacity}">` +
+              `<path class="cryo-wind__line cryo-wind__line--${tone}" stroke-width="${width}" d="M ${f(sx)} ${f(CY)} Q ${f(cx)} ${f(cy)} ${f(ex)} ${f(CY)}"></path>` +
+            '</g>'
+          );
+        }
+      }
+      const flakes = [];
+      for (let i = 0; i < 34; i += 1) {
+        const angle = rnd() * Math.PI * 2;
+        const dist = 420 + rnd() * 540;
+        const dx = Math.cos(angle) * dist;
+        const dy = Math.sin(angle) * dist;
+        const r = (0.9 + rnd() * 2.2).toFixed(2);
+        const dur = stretchCryoTime(850 + rnd() * 700);
+        const delay = stretchCryoTime(rnd() * 420);
+        const op = (0.55 + rnd() * 0.42).toFixed(2);
+        const rot = Math.round((rnd() - 0.5) * 160);
+        flakes.push(
+          `<g class="cryo-wind__flake" style="--cryo-dx:${dx.toFixed(1)}px;--cryo-dy:${dy.toFixed(1)}px;--cryo-dur:${dur}ms;--cryo-delay:${delay}ms;--cryo-opacity:${op};--cryo-rot:${rot}deg">` +
+            `<circle cx="${CX}" cy="${CY}" r="${r}" fill="#e9fbff"></circle></g>`
+        );
+      }
+      return '<svg class="cryo-wind__svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" focusable="false" aria-hidden="true">' +
+        '<defs><radialGradient id="cryoWindHaze" cx="50%" cy="47%" r="66%">' +
+          '<stop offset="0%" stop-color="#b6efff" stop-opacity="0.18"></stop>' +
+          '<stop offset="42%" stop-color="#3daeff" stop-opacity="0.09"></stop>' +
+          '<stop offset="100%" stop-color="#030b18" stop-opacity="0"></stop>' +
+        '</radialGradient></defs>' +
+        '<rect x="0" y="0" width="1600" height="1000" fill="url(#cryoWindHaze)"></rect>' +
+        '<g class="cryo-wind__streaks">' + streaks.join('') + '</g>' +
+        '<g class="cryo-wind__flakes">' + flakes.join('') + '</g>' +
+        '</svg>';
+    }
+
+    function buildCryoEntranceCornerSvg() {
+      const fmt = (n) => (Math.round(n * 10) / 10).toString();
+      const RAD = Math.PI / 180;
+      const lineD = (x1, y1, x2, y2) => `M ${fmt(x1)} ${fmt(y1)} L ${fmt(x2)} ${fmt(y2)}`;
+      const drawPath = (d, cls, delay, dur) =>
+        `<path class="cryo-corner__draw ${cls}" pathLength="100" d="${d}" style="--cryo-draw-delay:${Math.round(delay)}ms;--cryo-draw-dur:${Math.round(dur)}ms"></path>`;
+      const corners = [
+        { key: 'tl', x: 106, y: 94, rot: 0, r: 252, delay: 190, sx: 1, sy: 1, fx: 0, fy: 0 },
+        { key: 'tr', x: 1494, y: 94, rot: 14, r: 242, delay: 250, sx: -1, sy: 1, fx: 1600, fy: 0 },
+        { key: 'bl', x: 106, y: 906, rot: 38, r: 242, delay: 300, sx: 1, sy: -1, fx: 0, fy: 1000 },
+        { key: 'br', x: 1494, y: 906, rot: 22, r: 252, delay: 220, sx: -1, sy: -1, fx: 1600, fy: 1000 },
+      ];
+      let markup = '';
+      for (const c of corners) {
+        const R = c.r;
+        const parts = [];
+        // Frost fans start at the true screen corners and reach inward.
+        const fanRays = [
+          { a: 7, len: 310, d: 0 },
+          { a: 26, len: 292, d: 35 },
+          { a: 45, len: 250, d: 65 },
+          { a: 64, len: 204, d: 95 },
+          { a: 81, len: 156, d: 125 },
+        ];
+        const fanCore = [];
+        const fanHalo = [];
+        for (const ray of fanRays) {
+          const ex = Math.cos(ray.a * RAD) * ray.len;
+          const ey = Math.sin(ray.a * RAD) * ray.len;
+          const d = lineD(0, 0, ex, ey);
+          fanCore.push(drawPath(d, 'cryo-corner__fan', c.delay + 140 + ray.d, 1248));
+          fanHalo.push(drawPath(d, 'cryo-corner__fan-halo', c.delay + 140 + ray.d, 1248));
+          const side = ray.a < 45 ? 1 : -1;
+          const ta = (ray.a + side * 34) * RAD;
+          const tl = ray.len * 0.16;
+          const bx = ex * 0.72;
+          const by = ey * 0.72;
+          fanCore.push(drawPath(
+            lineD(bx, by, bx + Math.cos(ta) * tl, by + Math.sin(ta) * tl),
+            'cryo-corner__arc', c.delay + 560 + ray.d, 820
+          ));
+        }
+        const fan = `<g transform="translate(${fmt(c.fx - c.x)} ${fmt(c.fy - c.y)}) scale(${c.sx} ${c.sy})">` +
+          fanHalo.join('') + fanCore.join('') + '</g>';
+        for (let i = 0; i < 6; i += 1) {
+          const armDelay = c.delay + i * 34;
+          const armD = lineD(0, 0, R, 0);
+          const arm = [
+            drawPath(armD, 'cryo-corner__halo', armDelay, 1690),
+            drawPath(armD, 'cryo-corner__core', armDelay, 1690),
+          ];
+          for (const [bi, t] of [0.32, 0.68].entries()) {
+            const len = R * (bi === 0 ? 0.22 : 0.34);
+            for (const s of [1, -1]) {
+              const a = s * 60 * RAD;
+              const sx0 = R * t;
+              const ex = sx0 + Math.cos(a) * len;
+              const ey = Math.sin(a) * len;
+              arm.push(drawPath(
+                lineD(sx0, 0, ex, ey), 'cryo-corner__branch',
+                armDelay + 120 + bi * 170 + (s < 0 ? 70 : 0), 1080
+              ));
+            }
+          }
+          arm.push(
+            `<path class="cryo-corner__gem" d="M 0 -8 L 3 0 L 0 8 L -3 0 Z" transform="translate(${fmt(R + 4)} 0)" style="--cryo-gem-delay:${Math.round(armDelay + 980)}ms"></path>`
+          );
+          parts.push(`<g transform="rotate(${i * 60})">${arm.join('')}</g>`);
+        }
+        for (let i = 0; i < 6; i += 1) {
+          const a1 = (i * 60) * RAD;
+          const a2 = ((i + 1) * 60) * RAD;
+          const rr = R * 0.27;
+          parts.push(drawPath(
+            lineD(Math.cos(a1) * rr, Math.sin(a1) * rr, Math.cos(a2) * rr, Math.sin(a2) * rr),
+            'cryo-corner__ring', c.delay + 660 + i * 55, 1100
+          ));
+          const ar = R * 0.58;
+          const aS = (i * 60 + 12) * RAD;
+          const aE = (i * 60 + 48) * RAD;
+          const arcD = `M ${fmt(Math.cos(aS) * ar)} ${fmt(Math.sin(aS) * ar)} A ${fmt(ar)} ${fmt(ar)} 0 0 1 ${fmt(Math.cos(aE) * ar)} ${fmt(Math.sin(aE) * ar)}`;
+          parts.push(drawPath(arcD, 'cryo-corner__arc', c.delay + 760 + i * 65, 1000));
+        }
+        parts.push(
+          `<path class="cryo-corner__gem cryo-corner__gem--center" d="M 0 -17 L 4.2 -4.2 L 17 0 L 4.2 4.2 L 0 17 L -4.2 4.2 L -17 0 L -4.2 -4.2 Z" style="--cryo-gem-delay:${Math.round(c.delay + 760)}ms"></path>`
+        );
+        markup += `<g class="cryo-corner cryo-corner--${c.key}" transform="translate(${c.x} ${c.y})">` +
+          fan + `<g transform="rotate(${c.rot})">${parts.join('')}</g></g>`;
+      }
+      return '<svg class="cryo-corner__svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" focusable="false" aria-hidden="true">' +
+        markup + '</svg>';
+    }
+
+    function buildCryoSurgeSvg() {
+      const A = CRYO_ARMOR;
+      const groups = [
+        { cls: 'groove', list: A.grooves },
+        { cls: 'fine', list: A.fine },
+        { cls: 'dim', list: A.dimFine },
+        { cls: 'circuit', list: A.circuits },
+        { cls: 'neon', list: A.neonCyan },
+        { cls: 'neon-blue', list: A.neonBlue },
+        { cls: 'pulse', list: A.pulses.map((p) => p.d) },
+      ];
+      const parts = [];
+      let order = 0;
+      for (const group of groups) {
+        for (const d of group.list) {
+          const delay = stretchCryoTime(Math.min(150, Math.round(order * 1.7)));
+          parts.push(
+            `<g class="cryo-surge__pair cryo-surge__pair--${group.cls}" style="--surge-delay:${delay}ms">` +
+              `<path class="cryo-surge__halo" pathLength="100" d="${d}"></path>` +
+              `<path class="cryo-surge__core" pathLength="100" d="${d}"></path>` +
+            '</g>'
+          );
+          order += 1;
+        }
+      }
+      const nodes = A.nodes.map((n, i) =>
+        `<circle class="cryo-surge__node" cx="${n.x}" cy="${n.y}" r="2.8" style="--surge-delay:${stretchCryoTime(80 + (i * 21) % 340)}ms"></circle>`
+      ).join('');
+      return '<svg class="mecha-cryo-surge-svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" focusable="false" aria-hidden="true">' +
+        '<g class="cryo-surge__lines">' + parts.join('') + '</g>' +
+        '<g class="cryo-surge__nodes">' + nodes + '</g>' +
+        '</svg>';
+    }
+
+    function buildEmberEntranceLanesSvg() {
+      const rows = [128, 234, 340, 446, 554, 660, 766, 872];
+      const lanes = [];
+      for (let row = 0; row < rows.length; row += 1) {
+        const y = rows[row];
+        const turn = Math.abs(y - 500) / Math.sqrt(3);
+        const sides = [
+          { key: 'l', start: -70, turnX: 786 - turn, endX: 786 },
+          { key: 'r', start: 1670, turnX: 814 + turn, endX: 814 },
+        ];
+        for (const side of sides) {
+          const d = `M ${side.start} ${y} H ${side.turnX.toFixed(1)} L ${side.endX} 500`;
+          const bed = `M ${side.start} ${y - 5} H ${side.turnX.toFixed(1)} L ${side.endX} 495 ` +
+            `M ${side.start} ${y + 5} H ${side.turnX.toFixed(1)} L ${side.endX} 505`;
+          lanes.push(
+            `<g class="ember-lane ember-lane--${side.key}" style="--row:${row}">` +
+              `<path class="ember-lane__bed" d="${bed}"></path>` +
+              `<path class="ember-lane__hot" d="${d}"></path>` +
+              `<path class="ember-lane__flow ember-lane__flow--glow" d="${d}" pathLength="100"></path>` +
+              `<path class="ember-lane__flow ember-lane__flow--core" d="${d}" pathLength="100"></path>` +
+            '</g>'
+          );
+        }
+      }
+      const hex = (radius) => {
+        const pts = [];
+        for (let i = 0; i < 6; i += 1) {
+          const angle = (Math.PI / 3) * i;
+          pts.push(`${(800 + Math.cos(angle) * radius).toFixed(1)},${(500 + Math.sin(angle) * radius).toFixed(1)}`);
+        }
+        return pts.join(' ');
+      };
+      const vertices = [0, 1, 2, 3, 4, 5].map((i) => {
+        const angle = (Math.PI / 3) * i;
+        return `<circle class="ember-core__vertex" cx="${(800 + Math.cos(angle) * 104).toFixed(1)}" cy="${(500 + Math.sin(angle) * 104).toFixed(1)}" r="3.6"></circle>`;
+      }).join('');
+      let seed = 0x51f15e;
+      const next = () => {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        return seed / 4294967296;
+      };
+      const sparks = [];
+      for (let i = 0; i < 30; i += 1) {
+        const x = (70 + next() * 1460).toFixed(1);
+        const y = (90 + next() * 820).toFixed(1);
+        const r = (1.1 + next() * 2.1).toFixed(2);
+        const delay = Math.round(next() * 2500);
+        const duration = Math.round(2300 + next() * 1700);
+        sparks.push(`<circle class="ember-spark" cx="${x}" cy="${y}" r="${r}" style="--d:${delay}ms;--t:${duration}ms"></circle>`);
+      }
+      return '<svg class="mecha-ember-entrance__svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" focusable="false" aria-hidden="true">' +
+        '<defs>' +
+          '<radialGradient id="mechaEmberEntranceCoreAura" cx="50%" cy="50%" r="50%">' +
+            '<stop offset="0%" stop-color="#ffd27a" stop-opacity="0.85"></stop>' +
+            '<stop offset="36%" stop-color="#ff8a2e" stop-opacity="0.42"></stop>' +
+            '<stop offset="100%" stop-color="#ff6b1f" stop-opacity="0"></stop>' +
+          '</radialGradient>' +
+          '<linearGradient id="mechaEmberEntranceCore" x1="0" y1="0" x2="0" y2="1">' +
+            '<stop offset="0%" stop-color="#fff3c4"></stop>' +
+            '<stop offset="46%" stop-color="#ffc45c"></stop>' +
+            '<stop offset="100%" stop-color="#ff7a22"></stop>' +
+          '</linearGradient>' +
+          '<radialGradient id="mechaEmberEntranceFlash" cx="50%" cy="50%" r="50%">' +
+            '<stop offset="0%" stop-color="#fffbe6" stop-opacity="0.98"></stop>' +
+            '<stop offset="30%" stop-color="#ffd166" stop-opacity="0.72"></stop>' +
+            '<stop offset="100%" stop-color="#ff7a22" stop-opacity="0"></stop>' +
+          '</radialGradient>' +
+        '</defs>' +
+        `<g class="ember-lanes">${lanes.join('')}</g>` +
+        '<g class="ember-core" style="--row:3.5">' +
+          '<circle class="ember-core__aura" cx="800" cy="500" r="190" fill="url(#mechaEmberEntranceCoreAura)"></circle>' +
+          '<g class="ember-core__sigil">' +
+            `<polygon class="ember-core__hex" points="${hex(104)}"></polygon>` +
+            `<polygon class="ember-core__hex ember-core__hex--inner" points="${hex(68)}"></polygon>` +
+            '<path class="ember-core__spine" d="M800 388V612 M684 500H740 M860 500H916"></path>' +
+            '<polygon class="ember-core__diamond" points="800,456 844,500 800,544 756,500"></polygon>' +
+            vertices +
+          '</g>' +
+          '<circle class="ember-core__flash" cx="800" cy="500" r="28" fill="url(#mechaEmberEntranceFlash)"></circle>' +
+        '</g>' +
+        `<g class="ember-sparks">${sparks.join('')}</g>` +
+      '</svg>';
+    }
+
+    function buildRheinEntranceDiscSvg() {
+      const r2 = (n) => Number(n.toFixed(2));
+      const marks = [];
+      for (let i = 0; i < 72; i += 1) {
+        const a = (Math.PI * 2 * i) / 72;
+        const major = i % 6 === 0;
+        const r1 = major ? 99 : 107;
+        const r2Outer = 115;
+        marks.push(
+          `<line class="${major ? 'rhein-disc__tick rhein-disc__tick--major' : 'rhein-disc__tick'}" ` +
+          `x1="${r2(180 + Math.cos(a) * r1)}" y1="${r2(180 + Math.sin(a) * r1)}" ` +
+          `x2="${r2(180 + Math.cos(a) * r2Outer)}" y2="${r2(180 + Math.sin(a) * r2Outer)}"></line>`
+        );
+      }
+      const bolts = [];
+      for (let i = 0; i < 18; i += 1) {
+        const a = (Math.PI * 2 * i) / 18 + Math.PI / 18;
+        const x = r2(180 + Math.cos(a) * 134);
+        const y = r2(180 + Math.sin(a) * 134);
+        bolts.push(
+          `<circle cx="${x}" cy="${y}" r="4.6" fill="#0b0906" fill-opacity="0.88"></circle>` +
+          `<circle cx="${x}" cy="${y}" r="3.3" fill="#2a2115" stroke="#f3dfbd" stroke-opacity="0.55" stroke-width="0.9"></circle>` +
+          `<circle cx="${x}" cy="${y}" r="1.25" fill="#fff8ea" fill-opacity="0.88"></circle>`
+        );
+      }
+      const jaws = [0, 120, 240].map((deg) =>
+        `<g transform="rotate(${deg} 180 180)">` +
+          '<path d="M168 33H192L186 50H174Z" fill="url(#mechaRheinDiscGold)" stroke="#0a0806" stroke-width="1.2" stroke-linejoin="round"></path>' +
+          '<path d="M176 39H184" stroke="#fffaf0" stroke-opacity="0.82" stroke-width="1" stroke-linecap="round"></path>' +
+        '</g>'
+      ).join('');
+      const spokes = [0, 60, 120, 180, 240, 300].map((deg) =>
+        `<g transform="rotate(${deg} 180 180)">` +
+          '<path class="rhein-disc__spoke" d="M172 129H188L197 68H163Z"></path>' +
+          '<path class="rhein-disc__spoke-edge" d="M174.5 126L168 72"></path>' +
+          '<path class="rhein-disc__spoke-gold" d="M178 124V76H182V124Z"></path>' +
+        '</g>'
+      ).join('');
+      return '<svg class="mecha-rhein-entrance__disc-svg" viewBox="0 0 360 360" focusable="false" aria-hidden="true">' +
+        '<defs>' +
+          '<radialGradient id="mechaRheinDiscFace" cx="38%" cy="32%" r="78%">' +
+            '<stop offset="0%" stop-color="#3a3022"></stop>' +
+            '<stop offset="22%" stop-color="#2a2219"></stop>' +
+            '<stop offset="55%" stop-color="#1e1811"></stop>' +
+            '<stop offset="82%" stop-color="#15110c"></stop>' +
+            '<stop offset="100%" stop-color="#0a0806"></stop>' +
+          '</radialGradient>' +
+          '<linearGradient id="mechaRheinDiscRim" x1="0" y1="0" x2="1" y2="1">' +
+            '<stop offset="0%" stop-color="#fff9ec"></stop>' +
+            '<stop offset="18%" stop-color="#dcc399"></stop>' +
+            '<stop offset="45%" stop-color="#8a6b3b"></stop>' +
+            '<stop offset="70%" stop-color="#e6d2ae"></stop>' +
+            '<stop offset="100%" stop-color="#fff4dd"></stop>' +
+          '</linearGradient>' +
+          '<radialGradient id="mechaRheinDiscHub" cx="40%" cy="34%" r="75%">' +
+            '<stop offset="0%" stop-color="#5a472d"></stop>' +
+            '<stop offset="45%" stop-color="#2e2417"></stop>' +
+            '<stop offset="100%" stop-color="#0f0b07"></stop>' +
+          '</radialGradient>' +
+          '<linearGradient id="mechaRheinDiscSpoke" x1="0" y1="0" x2="0" y2="1">' +
+            '<stop offset="0%" stop-color="#cfb78a"></stop>' +
+            '<stop offset="48%" stop-color="#8f7449"></stop>' +
+            '<stop offset="100%" stop-color="#43331d"></stop>' +
+          '</linearGradient>' +
+          '<linearGradient id="mechaRheinDiscGold" x1="0" y1="0" x2="0" y2="1">' +
+            '<stop offset="0%" stop-color="#fffaf0"></stop>' +
+            '<stop offset="38%" stop-color="#f0d9ae"></stop>' +
+            '<stop offset="72%" stop-color="#b88f52"></stop>' +
+            '<stop offset="100%" stop-color="#694a20"></stop>' +
+          '</linearGradient>' +
+          '<pattern id="mechaRheinDiscBrush" width="6" height="6" patternUnits="userSpaceOnUse">' +
+            '<circle cx="1.5" cy="1.5" r="0.55" fill="#fff7e8" fill-opacity="0.13"></circle>' +
+            '<path d="M0 0H6M0 3H6" stroke="#fff7e8" stroke-opacity="0.035" stroke-width="0.5"></path>' +
+          '</pattern>' +
+          '<clipPath id="mechaRheinDiscFaceClip"><circle cx="180" cy="180" r="142"></circle></clipPath>' +
+        '</defs>' +
+        '<circle cx="180" cy="180" r="158" fill="none" stroke="rgb(250 239 219 / 0.42)" stroke-width="1.4"></circle>' +
+        '<circle cx="180" cy="180" r="154" fill="none" stroke="rgb(255 248 234 / 0.3)" stroke-width="1" stroke-dasharray="1 11"></circle>' +
+        '<circle cx="180" cy="180" r="152" fill="#090705" fill-opacity="0.9"></circle>' +
+        '<circle cx="180" cy="180" r="146" fill="url(#mechaRheinDiscFace)" stroke="url(#mechaRheinDiscRim)" stroke-width="5.5"></circle>' +
+        '<g clip-path="url(#mechaRheinDiscFaceClip)">' +
+          '<rect x="30" y="30" width="300" height="300" fill="url(#mechaRheinDiscBrush)"></rect>' +
+          '<circle cx="180" cy="180" r="118" fill="none" stroke="rgb(255 248 234 / 0.22)" stroke-width="0.9" stroke-dasharray="1 7"></circle>' +
+          '<circle cx="180" cy="180" r="136" fill="none" stroke="#0a0806" stroke-opacity="0.72" stroke-width="4"></circle>' +
+          '<circle cx="180" cy="180" r="132" fill="none" stroke="#fff4df" stroke-opacity="0.4" stroke-width="1.1"></circle>' +
+          '<circle cx="180" cy="180" r="105" fill="none" stroke="#0b0906" stroke-opacity="0.9" stroke-width="4.5"></circle>' +
+          '<circle cx="180" cy="180" r="110" fill="none" stroke="#f0dfc3" stroke-opacity="0.44" stroke-width="1.1"></circle>' +
+          '<circle cx="180" cy="180" r="61" fill="#0b0906" fill-opacity="0.9" stroke="rgb(244 228 199 / 0.22)" stroke-width="1"></circle>' +
+        '</g>' +
+        marks.join('') + bolts.join('') +
+        '<circle class="rhein-disc__spin-ring" cx="180" cy="180" r="103" fill="none" stroke="#c9b083" stroke-opacity="0.62" stroke-width="2" stroke-dasharray="6 8"></circle>' +
+        jaws + spokes +
+        '<circle cx="180" cy="180" r="58" fill="none" stroke="rgb(255 247 232 / 0.35)" stroke-width="1" stroke-dasharray="2 5"></circle>' +
+        '<circle cx="180" cy="180" r="52" fill="#0b0906" stroke="url(#mechaRheinDiscGold)" stroke-width="2.6"></circle>' +
+        '<circle cx="180" cy="180" r="45" fill="url(#mechaRheinDiscHub)" stroke="#080604" stroke-width="1.5"></circle>' +
+        '<g class="rhein-disc__monogram">' +
+          '<path d="M163 158H183L194 168V177L186 185H178L196 207H176L162 189V179H174L179 175V169H163Z" fill="#080604" fill-opacity="0.86" transform="translate(2 2.5)"></path>' +
+          '<path d="M163 158H183L194 168V177L186 185H178L196 207H176L162 189V179H174L179 175V169H163Z" fill="url(#mechaRheinDiscGold)" stroke="#fff2dc" stroke-opacity="0.32" stroke-width="0.7"></path>' +
+        '</g>' +
+      '</svg>';
+    }
+
+    function buildRheinEntranceSparksMarkup() {
+      let seed = 0x52484549;
+      const next = () => {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        return seed / 4294967296;
+      };
+      const motes = [];
+      for (let i = 0; i < 30; i += 1) {
+        const x = (4 + next() * 92).toFixed(1);
+        const y = (10 + next() * 80).toFixed(1);
+        const size = (1.5 + next() * 3.2).toFixed(2);
+        const delay = Math.round(180 + next() * 2400);
+        const duration = Math.round(1600 + next() * 1900);
+        motes.push(`<i style="--x:${x}%;--y:${y}%;--s:${size}px;--d:${delay}ms;--t:${duration}ms"></i>`);
+      }
+      return motes.join('');
+    }
+
+    // AI DREAM // ONEIRIC SYNTHESIS — generated geometry, kept local and
+    // deterministic so the inline SVG stays crisp at every window size.
+    function buildDreamWallpaperSvg() {
+      const VW = 1600;
+      const VH = 1000;
+      const CX = 800;
+      const CY = 500;
+      let seed = 0x0a1d4ea3;
+      const next = () => {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        return seed / 4294967296;
+      };
+      const f = (n) => Number(n).toFixed(1);
+      const petalD = (r0, r1, w) => {
+        const c1 = f(r0 + (r1 - r0) * 0.22);
+        const c2 = f(r1 - (r1 - r0) * 0.18);
+        const w2 = f(w * 0.82);
+        return `M0 -${r0} C-${w} -${c1} -${w2} -${c2} 0 -${r1} C${w2} -${c2} ${w} -${c1} 0 -${r0} Z`;
+      };
+      const waveD = (y, amp, phase = 0) => (
+        `M-80 ${f(y + phase)} C 110 ${f(y - amp + phase)} 260 ${f(y + amp + phase)} 430 ${f(y - amp * 0.2 + phase)} ` +
+        `S 650 ${f(y + amp * 0.8 + phase)} 820 ${f(y + phase)} S 1030 ${f(y - amp + phase)} 1210 ${f(y + amp * 0.35 + phase)} ` +
+        `S 1480 ${f(y - amp * 0.75 + phase)} 1680 ${f(y + phase)}`
+      );
+
+      const baseDefs = '<defs>' +
+        '<linearGradient id="mechaDreamBg" x1="0" y1="0" x2="1" y2="1">' +
+          '<stop offset="0" stop-color="#070a15"></stop><stop offset="0.38" stop-color="#0d1227"></stop><stop offset="0.7" stop-color="#171634"></stop><stop offset="1" stop-color="#0a0e1f"></stop>' +
+        '</linearGradient>' +
+        '<radialGradient id="mechaDreamHalo" cx="50%" cy="50%" r="50%">' +
+          '<stop offset="0" stop-color="#68f5d0" stop-opacity="0.16"></stop><stop offset="0.36" stop-color="#6f7cff" stop-opacity="0.11"></stop><stop offset="0.64" stop-color="#ff7ad4" stop-opacity="0.065"></stop><stop offset="1" stop-color="#080b17" stop-opacity="0"></stop>' +
+        '</radialGradient>' +
+        '<radialGradient id="mechaDreamHorizon" cx="50%" cy="50%" r="62%">' +
+          '<stop offset="0" stop-color="#2b3370" stop-opacity="0.4"></stop><stop offset="0.52" stop-color="#131a3c" stop-opacity="0.16"></stop><stop offset="1" stop-color="#080b17" stop-opacity="0"></stop>' +
+        '</radialGradient>' +
+        '<linearGradient id="mechaDreamPetals" x1="0" y1="0" x2="1" y2="1">' +
+          '<stop offset="0" stop-color="#80fbe2"></stop><stop offset="0.5" stop-color="#ffb892"></stop><stop offset="1" stop-color="#ff92df"></stop>' +
+        '</linearGradient>' +
+        '<linearGradient id="mechaDreamThin" x1="1" y1="0" x2="0" y2="1">' +
+          '<stop offset="0" stop-color="#c9b8ff"></stop><stop offset="0.55" stop-color="#86f2e2"></stop><stop offset="1" stop-color="#ffb795"></stop>' +
+        '</linearGradient>' +
+        '<radialGradient id="mechaDreamCoreFx" cx="50%" cy="50%" r="50%">' +
+          '<stop offset="0" stop-color="#ffffff"></stop><stop offset="0.24" stop-color="#a6fff0"></stop><stop offset="0.5" stop-color="#68f5d0" stop-opacity="0.86"></stop><stop offset="0.78" stop-color="#243568" stop-opacity="0.72"></stop><stop offset="1" stop-color="#0b1124" stop-opacity="0.2"></stop>' +
+        '</radialGradient>' +
+      '</defs>';
+
+      let base = `<rect x="0" y="0" width="${VW}" height="${VH}" fill="url(#mechaDreamBg)"></rect>` +
+        `<ellipse cx="800" cy="500" rx="760" ry="440" fill="url(#mechaDreamHalo)"></ellipse>` +
+        `<ellipse cx="800" cy="635" rx="760" ry="265" fill="url(#mechaDreamHorizon)"></ellipse>`;
+
+      for (const x of [92, 126, 164, 214, 254, 292]) {
+        base += `<line class="dream-base__gridline" x1="${x}" y1="148" x2="${x}" y2="852"></line>` +
+          `<line class="dream-base__gridline" x1="${VW - x}" y1="148" x2="${VW - x}" y2="852"></line>`;
+      }
+      base += '<path class="dream-base__gridline" d="M44 122H348M1252 122H1556M44 878H348M1252 878H1556"></path>' +
+        '<path class="dream-base__gridline" d="M64 92V930M1536 92V930"></path>';
+
+      const clusters = [
+        { pts: [[118, 188], [182, 242], [158, 316], [246, 336], [292, 274], [256, 196]], warm: false },
+        { pts: [[1482, 170], [1416, 226], [1438, 312], [1352, 342], [1306, 278], [1342, 190]], warm: true },
+        { pts: [[128, 694], [188, 748], [152, 814]], warm: true },
+        { pts: [[1474, 706], [1408, 752], [1444, 820]], warm: false },
+      ];
+      clusters.forEach((cluster, ci) => {
+        const points = cluster.pts.map((pt) => pt.join(',')).join(' ');
+        base += `<polyline class="dream-base__constellation${cluster.warm ? ' dream-base__constellation--warm' : ''}" points="${points}"></polyline>`;
+        if (cluster.pts.length > 4) {
+          base += `<path class="dream-base__constellation${cluster.warm ? ' dream-base__constellation--warm' : ''}" d="M${cluster.pts[1][0]} ${cluster.pts[1][1]} L${cluster.pts[4][0]} ${cluster.pts[4][1]} M${cluster.pts[2][0]} ${cluster.pts[2][1]} L${cluster.pts[5][0]} ${cluster.pts[5][1]}"></path>`;
+        }
+        cluster.pts.forEach((pt, pi) => {
+          const dur = (5.5 + next() * 4.5).toFixed(1);
+          const delay = (-next() * 7).toFixed(1);
+          base += `<circle class="dream-base__node dream-base__twinkle${cluster.warm ? ' dream-base__node--warm' : ''}" cx="${pt[0]}" cy="${pt[1]}" r="${pi % 2 ? 2.6 : 3.4}" style="--dur:${dur}s;--delay:${delay}s"></circle>`;
+        });
+      });
+
+      let petals = '';
+      for (let k = 0; k < 12; k += 1) {
+        const len = k % 2 === 0 ? 224 : 204;
+        petals += `<g transform="rotate(${k * 30})">` +
+          `<path class="dream-base__petal dream-base__petal--long" d="${petalD(96, len, 38)}"></path>` +
+          `<path class="dream-base__vein" d="M0 -112 L0 -${len - 16}"></path>` +
+          `<path class="dream-base__vein" d="M0 -${Math.round(len * 0.55)} L-11 -${Math.round(len * 0.78)} M0 -${Math.round(len * 0.55)} L11 -${Math.round(len * 0.78)}"></path>` +
+        '</g>';
+      }
+      for (let k = 0; k < 12; k += 1) {
+        petals += `<g transform="rotate(${k * 30 + 15})">` +
+          `<path class="dream-base__petal dream-base__petal--short" d="${petalD(132, 190, 26)}"></path>` +
+          `<path class="dream-base__vein dream-base__vein--warm" d="M0 -140 L0 -182"></path>` +
+        '</g>';
+      }
+
+      base += `<g transform="translate(${CX} ${CY})">` +
+        '<circle class="dream-base__ring" r="72"></circle>' +
+        '<circle class="dream-base__ring dream-base__ring--warm" r="126"></circle>' +
+        '<circle class="dream-base__ring dream-base__ring--dotted" r="256"></circle>' +
+        '<circle class="dream-base__ring dream-base__ring--warm" r="288"></circle>' +
+        '<circle class="dream-base__ring dream-base__ring--dotted" r="316"></circle>' +
+        petals +
+        '<ellipse class="dream-base__orbit dream-base__orbit--dotted" rx="344" ry="132" transform="rotate(-21)"></ellipse>' +
+        '<ellipse class="dream-base__orbit dream-base__orbit--warm" rx="310" ry="182" transform="rotate(34)"></ellipse>' +
+        '<ellipse class="dream-base__orbit dream-base__orbit--rose" rx="372" ry="106" transform="rotate(9)"></ellipse>' +
+        '<circle class="dream-base__node" cx="0" cy="-364" r="4.2"></circle>' +
+        '<circle class="dream-base__node dream-base__node--warm" cx="0" cy="364" r="4.2"></circle>' +
+        '<path class="dream-base__constellation" d="M-364 0 L-336 22 L-308 0M308 0 L336 -22 L364 0"></path>' +
+      '</g>';
+
+      const shardShapes = [
+        '0,-14 10,-4 7,12 -6,14 -11,1',
+        '0,-10 9,-3 7,9 -8,8 -9,-3',
+        '0,-12 11,2 -4,12 -10,3',
+      ];
+      for (let i = 0; i < 22; i += 1) {
+        const ang = (i * 137.5 + 18) * Math.PI / 180;
+        const rad = 270 + next() * 150;
+        const x = CX + Math.cos(ang) * rad * 1.16;
+        const y = CY + Math.sin(ang) * rad * 0.77;
+        const size = (0.76 + next() * 0.84).toFixed(2);
+        const rot = (next() * 120 - 60).toFixed(1);
+        const cls = ['', ' dream-base__shard--warm', ' dream-base__shard--rose'][i % 3];
+        base += `<g transform="translate(${f(x)} ${f(y)}) rotate(${rot}) scale(${size})"><polygon class="dream-base__shard${cls}" points="${shardShapes[i % 3]}"></polygon></g>`;
+      }
+
+      base += '<text class="dream-base__label" x="64" y="48">AI DREAM // ONEIRIC SYNTHESIS</text>' +
+        '<text class="dream-base__label dream-base__label--dim" x="64" y="74">COGNITIVE FIELD // V4.07</text>' +
+        '<text class="dream-base__label dream-base__label--warm" x="1536" y="48" text-anchor="end">NEURAL IRIS // 07</text>' +
+        '<text class="dream-base__label dream-base__label--dim" x="1536" y="74" text-anchor="end">SYNTHESIS ACTIVE // DREAM CORE</text>' +
+        '<text class="dream-base__label dream-base__label--dim" x="64" y="950">REM // MEMORY CONSOLIDATION</text>' +
+        '<text class="dream-base__label dream-base__label--dim" x="1536" y="950" text-anchor="end">DREAMSTATE // STABLE</text>' +
+        '<text class="dream-base__code" x="800" y="962" text-anchor="middle">DEEP DREAM // THETA OSCILLATION // 7.2s</text>';
+
+      const baseSvg = `<svg class="mecha-dream-svg mecha-dream-svg--base" viewBox="0 0 ${VW} ${VH}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">${baseDefs}${base}</svg>`;
+
+      let fx = '';
+      const ribbons = [
+        { y: 196, amp: 42, ph: 8, cls: 'a', dur: '17s', delay: '-2s', dx: '32px', dy: '-18px', flows: [['mint', '6 94', '8.5s', '-1s', 2.8], ['white', '1.4 98.6', '5.6s', '-3s', 2.1]] },
+        { y: 798, amp: -46, ph: -12, cls: 'b', dur: '20s', delay: '-6s', dx: '-28px', dy: '14px', flows: [['rose', '5 95', '9.5s', '-2.4s', 2.8], ['white', '1.2 98.8', '6.3s', '-4.1s', 2.0]] },
+        { y: 312, amp: 30, ph: 18, cls: 'c', dur: '15s', delay: '-4s', dx: '24px', dy: '12px', flows: [['peach', '4 96', '7.6s', '-1.7s', 2.6], ['mint', '1.2 98.8', '5.1s', '-2.9s', 1.9]] },
+        { y: 676, amp: 32, ph: -8, cls: 'a', dur: '19s', delay: '-8s', dx: '-22px', dy: '-14px', flows: [['white', '3 97', '9s', '-5s', 2.2], ['peach', '1.6 98.4', '6.8s', '-1.2s', 2.1]] },
+      ];
+      ribbons.forEach((rib) => {
+        const d = waveD(rib.y, rib.amp, rib.ph);
+        fx += `<g transform="translate(0 0)"><g class="dream-ribbon dream-ribbon--${rib.cls} dream-ribbon__drift" style="--drift:${rib.dur};--drift-delay:${rib.delay};--drift-x:${rib.dx};--drift-y:${rib.dy}">` +
+          `<path class="dream-ribbon__halo" d="${d}"></path><path class="dream-ribbon__base" d="${d}"></path>`;
+        rib.flows.forEach((flow) => {
+          fx += `<path class="dream-fx__flow dream-fx__flow--${flow[0]}" d="${d}" pathLength="100" style="stroke-dasharray:${flow[1]};--dur:${flow[2]};--delay:${flow[3]};stroke-width:${flow[4]}"></path>`;
+        });
+        fx += '</g></g>';
+      });
+
+      fx += `<g transform="translate(${CX} ${CY})">` +
+        '<g class="dream-rosette__spin dream-rosette__spin--orbit-a"><g transform="rotate(-22)">' +
+          '<ellipse class="dream-rosette__orbit dream-rosette__orbit--dotted" rx="342" ry="128"></ellipse>' +
+          '<circle class="dream-rosette__bead" cx="342" cy="0" r="4.2"></circle>' +
+          '<circle class="dream-rosette__bead dream-rosette__bead--warm" cx="-342" cy="0" r="3.2"></circle>' +
+          '<circle class="dream-rosette__bead dream-rosette__bead--rose" cx="0" cy="-128" r="3.4"></circle>' +
+        '</g></g>' +
+        '<g class="dream-rosette__spin dream-rosette__spin--orbit-b"><g transform="rotate(34)">' +
+          '<ellipse class="dream-rosette__orbit dream-rosette__orbit--warm" rx="308" ry="176"></ellipse>' +
+          '<circle class="dream-rosette__bead dream-rosette__bead--warm" cx="308" cy="0" r="3.8"></circle>' +
+          '<circle class="dream-rosette__bead dream-rosette__bead--hollow" cx="-308" cy="0" r="4.8"></circle>' +
+          '<circle class="dream-rosette__bead dream-rosette__bead--rose" cx="0" cy="176" r="3.2"></circle>' +
+        '</g></g>';
+
+      fx += '<g class="dream-rosette__spin dream-rosette__spin--outer">';
+      for (let k = 0; k < 12; k += 1) {
+        const len = k % 2 ? 214 : 232;
+        const w = k % 2 ? 34 : 39;
+        fx += `<g transform="rotate(${k * 30})">` +
+          `<path class="dream-rosette__petal" d="${petalD(96, len, w)}"></path>` +
+          `<path class="dream-rosette__filament" d="M0 -${len - 30} L0 -112"></path>` +
+          `<path class="dream-rosette__filament" d="M0 -${Math.round(len * 0.58)} L-10 -${Math.round(len * 0.8)} M0 -${Math.round(len * 0.58)} L10 -${Math.round(len * 0.8)}"></path>` +
+          `<circle class="dream-rosette__bead" cx="0" cy="-${len + 10}" r="${k % 2 ? 3.1 : 4.2}"></circle>` +
+        '</g>';
+      }
+      fx += '</g>';
+      fx += '<g class="dream-rosette__spin dream-rosette__spin--mid">';
+      for (let k = 0; k < 8; k += 1) {
+        fx += `<g transform="rotate(${k * 45 + 22.5})">` +
+          `<path class="dream-rosette__petal dream-rosette__petal--mid" d="${petalD(78, 174, 30)}"></path>` +
+          `<path class="dream-rosette__filament dream-rosette__filament--warm" d="M0 -${k % 2 ? 150 : 162} L0 -96"></path>` +
+          `<circle class="dream-rosette__bead dream-rosette__bead--warm" cx="0" cy="-184" r="3.4"></circle>` +
+        '</g>';
+      }
+      fx += '</g>';
+      fx += '<g class="dream-rosette__spin dream-rosette__spin--inner">';
+      for (let k = 0; k < 6; k += 1) {
+        fx += `<g transform="rotate(${k * 60})">` +
+          `<path class="dream-rosette__petal dream-rosette__petal--inner" d="${petalD(52, 128, 24)}"></path>` +
+          `<path class="dream-rosette__filament dream-rosette__filament--rose" d="M0 -112 L0 -68"></path>` +
+          `<circle class="dream-rosette__bead dream-rosette__bead--rose" cx="0" cy="-138" r="3.2"></circle>` +
+        '</g>';
+      }
+      fx += '</g>' +
+        '<circle class="dream-rosette__orbit dream-rosette__orbit--rose" r="264" fill="none"></circle>' +
+        '<circle class="dream-rosette__orbit dream-rosette__orbit--dotted" r="246" fill="none"></circle>' +
+        '<g><circle class="dream-rosette__core" r="62" fill="url(#mechaDreamCoreFx)"></circle>' +
+          '<g transform="rotate(-18)"><ellipse class="dream-rosette__pupil" rx="35" ry="17"></ellipse>' +
+          '<ellipse class="dream-rosette__aperture" rx="5.5" ry="24"></ellipse>' +
+          '<circle cx="-14" cy="-6" r="2.6" fill="#eafffb" opacity="0.9"></circle></g></g>';
+
+      for (let k = 0; k < 10; k += 1) {
+        const ang = (k * 36 + 13) * Math.PI / 180;
+        const rad = 150 + (k % 3) * 52;
+        const x = f(Math.cos(ang) * rad);
+        const y = f(Math.sin(ang) * rad);
+        const fill = ['#c8fff3', '#ffd9bd', '#ffd0f0'][k % 3];
+        fx += `<circle class="dream-rosette__spark" cx="${x}" cy="${y}" r="${(2.2 + (k % 3) * 0.7).toFixed(1)}" fill="${fill}" style="--delay:-${(k * 0.37).toFixed(2)}s"></circle>`;
+      }
+
+      for (let i = 0; i < 26; i += 1) {
+        const ang = next() * Math.PI * 2;
+        const rad = 170 + next() * 250;
+        const x = CX + Math.cos(ang) * rad * 1.08;
+        const y = CY + Math.sin(ang) * rad * 0.74;
+        const deg = (next() * 360).toFixed(0);
+        const shape = i % 2 === 0 ? '0,-10 8,-2 5,9 -6,7 -8,-2' : '0,-7 7,0 0,8 -7,0';
+        const cls = ['dream-fx__shard--mint', 'dream-fx__shard--peach', 'dream-fx__shard--rose'][i % 3];
+        const dur = (13 + next() * 11).toFixed(1);
+        const delay = (-next() * 20).toFixed(1);
+        const dx = Math.round(next() * 64 - 32);
+        const dy = Math.round(next() * 64 - 32);
+        const rot = Math.round(next() * 100 - 50);
+        fx += `<g transform="translate(${f(x)} ${f(y)}) rotate(${deg})"><polygon class="dream-fx__shard ${cls}" points="${shape}" style="--dur:${dur}s;--delay:${delay}s;--dx:${dx}px;--dy:${dy}px;--rot:${rot}deg"></polygon></g>`;
+      }
+      for (let i = 0; i < 54; i += 1) {
+        const x = f(44 + next() * (VW - 88));
+        const y = f(96 + next() * (VH - 180));
+        const r = (0.8 + next() * 1.9).toFixed(2);
+        const fill = ['#d5fff6', '#a2fff0', '#ffd2b3', '#ffc4ef'][i % 4];
+        const dur = (11 + next() * 10).toFixed(1);
+        const delay = (-next() * 16).toFixed(1);
+        const dx = Math.round(next() * 52 - 26);
+        fx += `<circle class="dream-fx__mote" cx="${x}" cy="${y}" r="${r}" fill="${fill}" style="--dur:${dur}s;--delay:${delay}s;--dx:${dx}px"></circle>`;
+      }
+
+      const eegPath = (baseY, phase) => {
+        let d = `M60 ${f(baseY)}`;
+        for (let i = 1; i <= 38; i += 1) {
+          const x = 60 + i * 39;
+          const spike = i % 9 === 4 ? -24 : (i % 9 === 5 ? 15 : 0);
+          const y = baseY + Math.sin(i * 0.9 + phase) * 6 + Math.sin(i * 2.1 + phase) * 2.6 + spike;
+          d += ` L${x} ${f(y)}`;
+        }
+        return d;
+      };
+      fx += `<path class="dream-fx__eeg dream-fx__eeg--mint" d="${eegPath(112, 0.3)}" pathLength="100" style="--dur:10s;--delay:-2s"></path>` +
+        `<path class="dream-fx__eeg dream-fx__eeg--warm" d="${eegPath(888, 2.1)}" pathLength="100" style="--dur:12s;--delay:-4s"></path>`;
+      for (let i = 0; i < 26; i += 1) {
+        const x = i < 13 ? 72 + i * 34 : 1124 + (i - 13) * 34;
+        const cls = ['dream-fx__rain--mint', 'dream-fx__rain--rose', 'dream-fx__rain--warm'][i % 3];
+        const dur = (6.5 + next() * 7).toFixed(1);
+        const delay = (-next() * 12).toFixed(1);
+        fx += `<line class="dream-fx__rain ${cls}" x1="${x}" y1="24" x2="${x}" y2="976" pathLength="100" style="--dur:${dur}s;--delay:${delay}s"></line>`;
+      }
+      fx += '</g>';
+
+      const fxSvg = `<svg class="mecha-dream-svg mecha-dream-svg--fx" viewBox="0 0 ${VW} ${VH}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><defs>` +
+        '<radialGradient id="mechaDreamCoreFx" cx="50%" cy="50%" r="50%">' +
+          '<stop offset="0" stop-color="#ffffff"></stop><stop offset="0.24" stop-color="#a6fff0"></stop><stop offset="0.5" stop-color="#68f5d0" stop-opacity="0.86"></stop><stop offset="0.78" stop-color="#243568" stop-opacity="0.72"></stop><stop offset="1" stop-color="#0b1124" stop-opacity="0.2"></stop>' +
+        '</radialGradient>' +
+      `</defs>${fx}</svg>`;
+      return baseSvg + fxSvg;
+    }
+
+    function buildDreamBreathIrisSvg() {
+      const petal = (r0, r1, w) => {
+        const c1 = r0 + (r1 - r0) * 0.22;
+        const c2 = r1 - (r1 - r0) * 0.18;
+        return `M0 -${r0} C-${w} -${c1.toFixed(1)} -${(w * 0.82).toFixed(1)} -${c2.toFixed(1)} 0 -${r1} C${(w * 0.82).toFixed(1)} -${c2.toFixed(1)} ${w} -${c1.toFixed(1)} 0 -${r0} Z`;
+      };
+      let petalsBack = '';
+      let petalsFront = '';
+      for (let k = 0; k < 6; k += 1) {
+        petalsBack += `<g transform="translate(90 92) rotate(${k * 60 + 30})"><path class="dream-iris__petal dream-iris__petal--back" d="${petal(8, 39, 8)}"></path></g>`;
+        petalsFront += `<g transform="translate(90 92) rotate(${k * 60})"><path class="dream-iris__petal" d="${petal(13, 62, 17)}"></path>` +
+          `<path d="M0 -22 L0 -52" fill="none" stroke="rgb(255 255 255 / 0.46)" stroke-width="0.8" stroke-linecap="round"></path></g>`;
+      }
+      const stars = [
+        [90, 38, 2.2, ''], [132, 56, 1.7, ' dream-iris__star--warm'], [144, 92, 2.3, ' dream-iris__star--rose'],
+        [133, 129, 1.8, ' dream-iris__star--warm'], [90, 148, 2.1, ''], [48, 128, 1.7, ' dream-iris__star--rose'],
+        [36, 92, 2.2, ' dream-iris__star--warm'], [48, 56, 1.6, ''],
+      ];
+      const starMarkup = stars.map((star, i) => `<circle class="dream-iris__star${star[3]}" cx="${star[0]}" cy="${star[1]}" r="${star[2]}" style="animation-delay:-${(i * 0.37).toFixed(2)}s"></circle>`).join('');
+      return '<svg viewBox="0 0 180 184" aria-hidden="true" focusable="false">' +
+        '<defs>' +
+          '<radialGradient id="mechaDreamIrisHalo" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#68f5d0" stop-opacity="0.24"></stop><stop offset="0.55" stop-color="#ffae7a" stop-opacity="0.1"></stop><stop offset="1" stop-color="#ff7ad4" stop-opacity="0"></stop></radialGradient>' +
+          '<radialGradient id="mechaDreamIrisAura" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#e8fffa" stop-opacity="0.94"></stop><stop offset="0.28" stop-color="#68f5d0" stop-opacity="0.64"></stop><stop offset="0.58" stop-color="#ffae7a" stop-opacity="0.25"></stop><stop offset="0.82" stop-color="#ff7ad4" stop-opacity="0.1"></stop><stop offset="1" stop-color="#080b17" stop-opacity="0"></stop></radialGradient>' +
+          '<linearGradient id="mechaDreamIrisPetal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6fffb"></stop><stop offset="0.48" stop-color="#68f5d0"></stop><stop offset="1" stop-color="#ffae7a"></stop></linearGradient>' +
+          '<radialGradient id="mechaDreamIrisPupil" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#ffffff"></stop><stop offset="0.42" stop-color="#a0fdec"></stop><stop offset="0.8" stop-color="#1d3054"></stop><stop offset="1" stop-color="#0a1224"></stop></radialGradient>' +
+        '</defs>' +
+        '<circle class="dream-iris__halo" cx="90" cy="92" r="88"></circle>' +
+        '<circle class="dream-iris__aura" cx="90" cy="92" r="73" fill="url(#mechaDreamIrisAura)"></circle>' +
+        '<circle class="dream-iris__ring dream-iris__ring--warm" cx="90" cy="92" r="60"></circle>' +
+        '<circle class="dream-iris__ring dream-iris__ring--dotted" cx="90" cy="92" r="45"></circle>' +
+        petalsBack +
+        '<g transform="translate(90 92)"><circle class="dream-iris__orbit dream-iris__orbit--a" r="66" fill="none"></circle><circle class="dream-iris__orbit dream-iris__orbit--b" r="52" fill="none"></circle></g>' +
+        petalsFront +
+        '<circle class="dream-iris__pupil" cx="90" cy="92" r="15"></circle>' +
+        '<circle cx="90" cy="92" r="5.6" fill="#effffb" opacity="0.92"></circle>' +
+        '<ellipse cx="90" cy="92" rx="1.3" ry="27" fill="rgb(8 15 34 / 0.58)"></ellipse>' +
+        starMarkup +
+      '</svg>';
+    }
+
+    function buildDreamEntranceAuroraSvg() {
+      const VW = 1600;
+      const VH = 1000;
+      const f = (n) => Number(n).toFixed(1);
+      const waveD = (y, amp, phase = 0) => (
+        `M-80 ${f(y + phase)} C 110 ${f(y - amp + phase)} 260 ${f(y + amp + phase)} 430 ${f(y - amp * 0.2 + phase)} ` +
+        `S 650 ${f(y + amp * 0.8 + phase)} 820 ${f(y + phase)} S 1030 ${f(y - amp + phase)} 1210 ${f(y + amp * 0.35 + phase)} ` +
+        `S 1480 ${f(y - amp * 0.75 + phase)} 1680 ${f(y + phase)}`
+      );
+      const bands = [
+        { y: 156, amp: 68, ph: 14, cls: 'a', dur: '12s', delay: '-2s', dx: '-26px', dy: '14px', flows: [['mint', '3 97', '7.5s', '-1s', 3.2], ['white', '1 99', '5.2s', '-2.7s', 2.2]] },
+        { y: 846, amp: -72, ph: -8, cls: 'b', dur: '14s', delay: '-5s', dx: '24px', dy: '-14px', flows: [['rose', '3 97', '8.4s', '-2.2s', 3.1], ['white', '0.9 99.1', '6.1s', '-4.3s', 2.1]] },
+        { y: 304, amp: 46, ph: 22, cls: 'c', dur: '10s', delay: '-3s', dx: '20px', dy: '12px', flows: [['peach', '2.6 97.4', '6.8s', '-1.6s', 2.8], ['white', '0.9 99.1', '4.8s', '-2.3s', 2.0]] },
+        { y: 690, amp: 48, ph: -16, cls: 'd', dur: '13s', delay: '-7s', dx: '-22px', dy: '-12px', flows: [['rose', '2.2 97.8', '8.8s', '-4.5s', 2.6], ['mint', '1 99', '6.4s', '-1.1s', 2.1]] },
+        { y: 232, amp: 30, ph: 4, cls: 'a', dur: '15s', delay: '-6s', dx: '18px', dy: '10px', flows: [['mint', '1.5 98.5', '9.3s', '-5.2s', 2.2]] },
+        { y: 782, amp: 34, ph: 10, cls: 'c', dur: '16s', delay: '-4s', dx: '-18px', dy: '-10px', flows: [['peach', '1.5 98.5', '8.1s', '-3.4s', 2.2]] },
+      ];
+      let body = '';
+      bands.forEach((band) => {
+        const d = waveD(band.y, band.amp, band.ph);
+        body += `<g transform="translate(0 0)"><g class="dream-ea__drift" style="--drift:${band.dur};--drift-delay:${band.delay};--drift-x:${band.dx};--drift-y:${band.dy}">` +
+          `<path class="dream-ea__band dream-ea__band--${band.cls}" d="${d}"></path>`;
+        band.flows.forEach((flow) => {
+          body += `<path class="dream-ea__stream dream-ea__stream--${flow[0]}" d="${d}" pathLength="100" style="stroke-dasharray:${flow[1]};--dur:${flow[2]};--delay:${flow[3]};stroke-width:${flow[4]}"></path>`;
+        });
+        body += '</g></g>';
+      });
+      return `<svg viewBox="0 0 ${VW} ${VH}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">${body}</svg>`;
+    }
+
+    function buildDreamEntranceRainSvg() {
+      const VW = 1600;
+      const VH = 1000;
+      let body = '';
+      let seed = 0x0d4ea3;
+      const next = () => {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        return seed / 4294967296;
+      };
+      for (let i = 0; i < 34; i += 1) {
+        const x = 24 + i * 47 + (i % 3) * 6;
+        const cls = ['dream-ea__stream--mint', 'dream-ea__stream--rose', 'dream-ea__stream--peach'][i % 3];
+        const dur = (4.6 + next() * 5.4).toFixed(1);
+        const delay = (-next() * 10).toFixed(1);
+        body += `<line class="dream-fx__rain ${cls}" x1="${x}" y1="-24" x2="${x}" y2="${VH + 24}" pathLength="100" style="--dur:${dur}s;--delay:${delay}s;stroke-width:${(0.8 + next() * 0.9).toFixed(1)}"></line>`;
+      }
+      return `<svg viewBox="0 0 ${VW} ${VH}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">${body}</svg>`;
+    }
+
+    function buildDreamEntranceRosetteSvg() {
+      const C = 500;
+      const petalD = (r0, r1, w) => {
+        const c1 = (r0 + (r1 - r0) * 0.22).toFixed(1);
+        const c2 = (r1 - (r1 - r0) * 0.18).toFixed(1);
+        const w2 = (w * 0.82).toFixed(1);
+        return `M0 -${r0} C-${w} -${c1} -${w2} -${c2} 0 -${r1} C${w2} -${c2} ${w} -${c1} 0 -${r0} Z`;
+      };
+      const defs = '<defs>' +
+        '<radialGradient id="mechaDreamPortalIris" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#6d8ae0" stop-opacity="0.96"></stop><stop offset="0.45" stop-color="#2a3b7b" stop-opacity="0.96"></stop><stop offset="0.8" stop-color="#151c48" stop-opacity="0.98"></stop><stop offset="1" stop-color="#090d22"></stop></radialGradient>' +
+        '<radialGradient id="mechaDreamPortalCore" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffffff"></stop><stop offset="0.2" stop-color="#c2fff4"></stop><stop offset="0.48" stop-color="#68f5d0" stop-opacity="0.94"></stop><stop offset="0.76" stop-color="#ffae7a" stop-opacity="0.36"></stop><stop offset="1" stop-color="#ff7ad4" stop-opacity="0"></stop></radialGradient>' +
+        '<linearGradient id="mechaDreamPortalPetals" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9bffeb"></stop><stop offset="0.5" stop-color="#ffbd98"></stop><stop offset="1" stop-color="#ff98e2"></stop></linearGradient>' +
+      '</defs>';
+      let body = `<circle cx="${C}" cy="${C}" r="492" fill="rgb(104 245 208 / 0.028)"></circle>` +
+        `<circle class="dream-portal__ring dream-portal__ring--dotted" cx="${C}" cy="${C}" r="484"></circle>` +
+        `<circle class="dream-portal__ring" cx="${C}" cy="${C}" r="462"></circle>` +
+        `<circle class="dream-portal__ring dream-portal__ring--rose" cx="${C}" cy="${C}" r="426"></circle>` +
+        `<ellipse class="dream-base__orbit dream-base__orbit--dotted" cx="${C}" cy="${C}" rx="474" ry="182" transform="rotate(-24 ${C} ${C})"></ellipse>` +
+        `<ellipse class="dream-portal__ring dream-portal__ring--warm" cx="${C}" cy="${C}" rx="452" ry="218" transform="rotate(33 ${C} ${C})"></ellipse>`;
+      body += `<g transform="translate(${C} ${C})">`;
+      body += '<g class="dream-portal__spin dream-portal__spin--outer">';
+      for (let k = 0; k < 24; k += 1) {
+        const len = k % 2 === 0 ? 444 : 420;
+        const w = k % 2 === 0 ? 46 : 36;
+        body += `<g transform="rotate(${k * 15})"><path class="dream-portal__petal" d="${petalD(252, len, w)}"></path>` +
+          `<path class="dream-portal__vein" d="M0 -${len - 30} L0 -276"></path>` +
+          `<path class="dream-portal__vein" d="M0 -${Math.round(len * 0.58)} L-10 -${Math.round(len * 0.79)} M0 -${Math.round(len * 0.58)} L10 -${Math.round(len * 0.79)}"></path>` +
+          `<circle cx="0" cy="-${len + 10}" r="${k % 2 ? 3.2 : 4.8}" fill="${k % 3 === 0 ? '#ffd7bb' : (k % 3 === 1 ? '#bafff0' : '#ffc9ef')}"></circle></g>`;
+      }
+      body += '</g>';
+      body += '<g class="dream-portal__spin dream-portal__spin--mid">';
+      for (let k = 0; k < 12; k += 1) {
+        body += `<g transform="rotate(${k * 30 + 15})"><path class="dream-portal__petal dream-portal__petal--mid" d="${petalD(154, 326, 58)}"></path>` +
+          `<path class="dream-portal__vein" d="M0 -302 L0 -182"></path>` +
+          `<circle cx="0" cy="-338" r="4.4" fill="#ffe0c8"></circle></g>`;
+      }
+      body += '</g>';
+      body += '<g class="dream-portal__spin dream-portal__spin--inner">';
+      for (let k = 0; k < 8; k += 1) {
+        body += `<g transform="rotate(${k * 45 + 22.5})"><path class="dream-portal__petal dream-portal__petal--inner" d="${petalD(102, 242, 44)}"></path>` +
+          `<path class="dream-portal__vein" d="M0 -222 L0 -124"></path>` +
+          `<circle cx="0" cy="-252" r="3.8" fill="#ffd1f1"></circle></g>`;
+      }
+      body += '</g>';
+      body += '<circle class="dream-portal__ring dream-portal__ring--warm" r="356"></circle>' +
+        '<circle class="dream-portal__ring dream-portal__ring--dotted" r="332"></circle>' +
+        '<circle class="dream-portal__ring dream-portal__ring--rose" r="148"></circle>' +
+        '<circle class="dream-portal__ring dream-portal__ring--dotted" r="126"></circle>';
+      body += '<g>' +
+        '<circle class="dream-portal__iris" r="108" stroke="#d9fff8" stroke-width="2" fill="url(#mechaDreamPortalIris)"></circle>' +
+        '<circle class="dream-portal__ring dream-portal__ring--dotted" r="88"></circle>' +
+        '<path class="dream-portal__lash" d="M418 500 Q500 430 582 500 Q500 570 418 500 Z" fill="rgb(6 11 26 / 0.72)"></path>' +
+        '<circle class="dream-portal__core" r="58" fill="url(#mechaDreamPortalCore)"></circle>' +
+        '<ellipse class="dream-portal__slit" rx="9" ry="52"></ellipse>' +
+        '<circle cx="-14" cy="-12" r="4" fill="#ffffff" opacity="0.9"></circle>' +
+        '<path class="dream-portal__lash" d="M438 470 L418 450 M562 470 L582 450 M438 530 L418 550 M562 530 L582 550 M396 500 H350 M604 500 H650 M500 390 V358 M500 610 V642"></path>' +
+      '</g>';
+      body += '</g>';
+      return `<svg viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">${defs}${body}</svg>`;
+    }
+
+    // FUTURE // ORBITAL AEGIS BOOT: a bright white-cyan holo bay where an
+    // orbital gantry unfolds around the compiling AEGIS core head.
+    function buildFutureEntranceSceneSvg() {
+      const VW = 1600, VH = 1000, CX = 800, CY = 500;
+      const f = (v) => Number(v).toFixed(1);
+      const rad = (a) => (a * Math.PI) / 180;
+      const pt = (r, a) => [CX + Math.cos(rad(a)) * r, CY + Math.sin(rad(a)) * r];
+      let grid = '';
+      for (let i = 0; i < 11; i++) {
+        const y = 170 + i * 66;
+        grid += `<line class="future-es__gridline" x1="0" y1="${y}" x2="${VW}" y2="${y}"></line>`;
+      }
+      for (let i = 0; i < 17; i++) {
+        const x = 160 + i * 80;
+        grid += `<line class="future-es__gridline" x1="${x}" y1="0" x2="${x}" y2="${VH}"></line>`;
+      }
+      let hull = '';
+      for (let i = 0; i < 16; i++) {
+        const y = 208 + i * 39;
+        const w = 8 + (i % 4) * 5;
+        hull += `<line class="future-es__hudtick" x1="86" y1="${y}" x2="${86 + w}" y2="${y}"></line>` +
+          `<line class="future-es__hudtick" x1="${1514 - w}" y1="${y}" x2="1514" y2="${y}"></line>`;
+      }
+      let ticks = '';
+      let nodes = '';
+      for (let i = 0; i < 72; i++) {
+        const a = i * 5;
+        const major = i % 6 === 0;
+        const inner = 398 - (major ? 22 : i % 3 === 0 ? 11 : 5);
+        const [x1, y1] = pt(398, a);
+        const [x2, y2] = pt(inner, a);
+        ticks += `<line class="future-es__tick${major ? ' future-es__tick--major' : ''}" x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}"></line>`;
+        if (major || i % 9 === 0) {
+          const [nx, ny] = pt(358, a);
+          const cls = i % 18 === 0 ? 'future-es__node future-es__node--hot' : i % 9 === 0 ? 'future-es__node future-es__node--cyan' : 'future-es__node';
+          nodes += `<circle class="${cls}" cx="${f(nx)}" cy="${f(ny)}" r="${i % 18 === 0 ? 5.4 : i % 9 === 0 ? 4.2 : 3.2}"></circle>`;
+        }
+      }
+      let motes = '';
+      let seed = 20261228;
+      const rng = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
+      for (let i = 0; i < 30; i++) {
+        const x = 124 + rng() * 1352;
+        const y = 100 + rng() * 800;
+        const r = 1.6 + rng() * 2.6;
+        const kind = i % 5 === 0 ? ' future-es__mote--hot' : i % 3 === 0 ? ' future-es__mote--cyan' : '';
+        motes += `<circle class="future-es__mote${kind}" cx="${f(x)}" cy="${f(y)}" r="${f(r)}" style="--dur:${(2.2 + rng() * 2.8).toFixed(1)}s;--delay:-${(rng() * 4).toFixed(1)}s"></circle>`;
+      }
+      const rails = `<g>` +
+        `<line class="future-es__rail" x1="122" y1="144" x2="122" y2="858"></line>` +
+        `<line class="future-es__rail" x1="136" y1="196" x2="136" y2="806"></line>` +
+        `<line class="future-es__rail" x1="1478" y1="144" x2="1478" y2="858"></line>` +
+        `<line class="future-es__rail" x1="1464" y1="196" x2="1464" y2="806"></line>` +
+        `<line class="future-es__rail-hot" x1="150" y1="252" x2="150" y2="388"></line>` +
+        `<line class="future-es__rail-hot" x1="1450" y1="612" x2="1450" y2="748"></line>` +
+        `<path class="future-es__bracket" d="M60 128V60H128M1472 60H1540V128M60 872V940H128M1472 940H1540V872"></path>` +
+        `<path class="future-es__bracket" d="M338 500H150 M1262 500H1450 M800 192V124 M800 808V876"></path>` +
+      `</g>`;
+      const orbit = `<g class="future-es__orbit">` +
+        `<circle class="future-es__ring future-es__ring--outer" cx="800" cy="500" r="398"></circle>` +
+        `<circle class="future-es__ring future-es__ring--fine" cx="800" cy="500" r="374"></circle>` +
+        `<circle class="future-es__ring future-es__ring--mid" cx="800" cy="500" r="322"></circle>` +
+        `<circle class="future-es__ring future-es__ring--hot" cx="800" cy="500" r="290"></circle>` +
+        `<circle class="future-es__ring future-es__ring--inner" cx="800" cy="500" r="252"></circle>` +
+        `<circle class="future-es__diamond" cx="800" cy="500" r="214"></circle>` +
+        `<path class="future-es__bracket" d="M282 340 A556 556 0 0 1 446 208 M1318 340 A556 556 0 0 0 1154 208 M282 660 A556 556 0 0 0 446 792 M1318 660 A556 556 0 0 1 1154 792"></path>` +
+        `<path class="future-es__sweep" d="M410 500H1190M800 150V850"></path>` +
+        ticks + nodes +
+      `</g>`;
+      const head = `<g transform="translate(800 500)">` +
+        `<g class="future-es__head">` +
+          `<circle class="future-es__pulse" r="164"></circle>` +
+          `<circle class="future-es__head-halo" r="228"></circle>` +
+          `<polygon class="future-es__shield" points="0,-198 146,-122 192,-6 138,120 0,204 -138,120 -192,-6 -146,-122"></polygon>` +
+          `<g class="future-es__skull">` +
+            `<g class="future-es__antenna"><path d="M0 -112L0 -148"></path><path d="M-24 -110L-40 -142"></path><path d="M24 -110L40 -142"></path></g>` +
+            `<path class="future-es__fins" d="M-90 -14L-132 -46L-112 28L-78 38Z M90 -14L132 -46L112 28L78 38Z M-52 54L-76 78L-46 108L-40 96Z M52 54L76 78L46 108L40 96Z"></path>` +
+            `<path class="future-es__shell" d="M0 -116L42 -92L64 -50L90 -14L78 38L52 54L40 96L18 118L0 100L-18 118L-40 96L-52 54L-78 38L-90 -14L-64 -50L-42 -92Z" fill="url(#mechaFeShell)" stroke="#0062e6" stroke-width="6" stroke-linejoin="round"></path>` +
+            `<path d="M0 -92L26 -76L36 -36L0 -18L-36 -36L-26 -76Z" fill="#f4fbff" stroke="#009fd8" stroke-width="4" stroke-linejoin="round"></path>` +
+            `<path d="M0 -72L12 -54L0 -36L-12 -54Z" fill="#008fe0"></path>` +
+            `<path d="M-66 -54L-38 -78 M66 -54L38 -78 M-68 42L-46 82 M68 42L46 82" fill="none" stroke="#4a9eea" stroke-width="3" stroke-linecap="round"></path>` +
+            `<path class="future-es__visor" d="M-70 -10L-36 0L-12 8L0 24L12 8L36 0L70 -10L58 28L34 38L16 50L0 40L-16 50L-34 38L-58 28Z" fill="#072c60" stroke="#009fd8" stroke-width="3" stroke-linejoin="round"></path>` +
+            `<g class="future-es__eyes"><path d="M-48 1L-18 8L-22 20L-44 13Z"></path><path d="M48 1L18 8L22 20L44 13Z"></path></g>` +
+            `<path d="M-26 56L0 66L26 56L18 86L0 98L-18 86Z" fill="#e8f6ff" stroke="#0062e6" stroke-width="4" stroke-linejoin="round"></path>` +
+            `<path d="M-12 68L0 74L12 68 M-10 80L0 85L10 80" fill="none" stroke="#00a3e0" stroke-width="2.4" stroke-linecap="round"></path>` +
+            `<circle cx="-84" cy="-4" r="8" fill="#e6f5ff" stroke="#0062e6" stroke-width="3"></circle>` +
+            `<circle cx="84" cy="-4" r="8" fill="#e6f5ff" stroke="#0062e6" stroke-width="3"></circle>` +
+            `<circle cx="-70" cy="38" r="3" fill="#009fd8"></circle><circle cx="70" cy="38" r="3" fill="#009fd8"></circle>` +
+          `</g>` +
+          `<line class="future-es__scan" x1="-170" y1="-136" x2="170" y2="-136"></line>` +
+        `</g>` +
+      `</g>`;
+      const labels = `<g>` +
+        `<text class="future-es__label" x="108" y="92">AEGIS CORE // ORBITAL FRAME MK.V</text>` +
+        `<text class="future-es__label" x="1492" y="92" text-anchor="end">HOLO BUS // SYNC 98.6%</text>` +
+        `<text class="future-es__label" x="108" y="928">BOOT SEQ // 0x7A · RAIL ONLINE</text>` +
+        `<text class="future-es__label future-es__label--accent" x="1492" y="928" text-anchor="end">UPLINK STABLE // AWAITING PILOT</text>` +
+      `</g>`;
+      return `<svg class="future-es__svg" viewBox="0 0 ${VW} ${VH}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">` +
+        `<defs>` +
+          `<linearGradient id="mechaFeBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7fcff"></stop><stop offset="0.44" stop-color="#e6f5ff"></stop><stop offset="0.76" stop-color="#d2ebff"></stop><stop offset="1" stop-color="#c0e2ff"></stop></linearGradient>` +
+          `<radialGradient id="mechaFeGlow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffffff" stop-opacity="0.96"></stop><stop offset="0.44" stop-color="#e5f7ff" stop-opacity="0.62"></stop><stop offset="1" stop-color="#77c6ff" stop-opacity="0"></stop></radialGradient>` +
+          `<linearGradient id="mechaFeShell" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"></stop><stop offset="0.55" stop-color="#eef9ff"></stop><stop offset="1" stop-color="#bfe4ff"></stop></linearGradient>` +
+          `<linearGradient id="mechaFeEye" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#bff7ff"></stop><stop offset="0.5" stop-color="#20d4ff"></stop><stop offset="1" stop-color="#0075ea"></stop></linearGradient>` +
+          `<pattern id="mechaFeGrid" width="64" height="64" patternUnits="userSpaceOnUse"><path d="M64 0H0V64" fill="none" stroke="#2b8de6" stroke-opacity="0.18" stroke-width="1"></path></pattern>` +
+          `<pattern id="mechaFeMicro" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="0.8" fill="#2f8de6" fill-opacity="0.18"></circle></pattern>` +
+        `</defs>` +
+        `<rect x="0" y="0" width="${VW}" height="${VH}" fill="url(#mechaFeBg)"></rect>` +
+        `<rect x="0" y="0" width="${VW}" height="${VH}" fill="url(#mechaFeMicro)"></rect>` +
+        `<rect x="0" y="0" width="${VW}" height="${VH}" fill="url(#mechaFeGrid)"></rect>` +
+        `<ellipse class="future-es__flare" cx="800" cy="500" rx="670" ry="462" fill="url(#mechaFeGlow)"></ellipse>` +
+        grid + hull + rails + orbit +
+        `<g>` + motes + `</g>` +
+        head + labels +
+      `</svg>`;
+    }
+
+    // SYNTH // THUNDER PROTOCOL opening storm. Every bolt is a real SVG stroke
+    // that draws itself through stroke-dashoffset, flashes twice and dissolves,
+    // while the reactor rings spin and the cloud banks drift in opposite phases.
+    function buildSynthEntranceStormSvg() {
+      const VW = 1600;
+      const VH = 1000;
+      let ticks = '';
+      for (let i = 0; i < 90; i += 1) {
+        const angle = ((i * 4 - 90) * Math.PI) / 180;
+        const major = i % 5 === 0;
+        const r1 = major ? 313 : 326;
+        const r2 = major ? 338 : 329;
+        const x1 = (800 + Math.cos(angle) * r1).toFixed(1);
+        const y1 = (500 + Math.sin(angle) * r1).toFixed(1);
+        const x2 = (800 + Math.cos(angle) * r2).toFixed(1);
+        const y2 = (500 + Math.sin(angle) * r2).toFixed(1);
+        ticks += `<line class="synth-es__tick${major ? ' synth-es__tick--major' : ''}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"></line>`;
+      }
+      let nodes = '';
+      [0, 36, 81, 127, 173, 218, 263, 307].forEach((deg, index) => {
+        const angle = (deg * Math.PI) / 180;
+        const x = (800 + Math.cos(angle) * 356).toFixed(1);
+        const y = (500 + Math.sin(angle) * 356).toFixed(1);
+        const tone = index % 3 === 0 ? ' synth-es__node--hot' : index % 3 === 1 ? ' synth-es__node--cyan' : '';
+        nodes += `<rect class="synth-es__node${tone}" x="-4.5" y="-4.5" width="9" height="9" transform="translate(${x} ${y}) rotate(45)"></rect>`;
+      });
+      let horizon = '';
+      [688, 718, 754, 798, 850, 912, 986].forEach((y) => {
+        horizon += `<line class="synth-es__hz${y === 850 ? ' synth-es__hz--hot' : ''}" x1="0" y1="${y}" x2="${VW}" y2="${y}"></line>`;
+      });
+      [-180, 20, 200, 370, 540, 690, 800, 910, 1060, 1230, 1400, 1580, 1780].forEach((x) => {
+        horizon += `<line class="synth-es__hz" x1="800" y1="630" x2="${x}" y2="1000"></line>`;
+      });
+      const boltDefs = [
+        ['hot', 2200, 110, 'M282 -20 L326 92 L292 140 L372 268 L330 314 L414 446 L370 498 L452 634 L410 684 L486 818 L448 870 L500 1020'],
+        ['white', 2200, 170, 'M282 -20 L326 92 L292 140 L372 268 L330 314 L414 446 L370 498 L452 634 L410 684 L486 818 L448 870 L500 1020'],
+        ['violet', 1050, 300, 'M372 268 L444 332 L420 390 L506 470 L482 524 L566 606'],
+        ['cyan', 800, 360, 'M444 332 L472 392 L452 420 L488 452'],
+        ['hot', 2200, 210, 'M1272 -20 L1228 102 L1260 150 L1186 272 L1232 320 L1152 454 L1192 498 L1116 624 L1160 670 L1092 804 L1132 850 L1094 1020'],
+        ['white', 2200, 270, 'M1272 -20 L1228 102 L1260 150 L1186 272 L1232 320 L1152 454 L1192 498 L1116 624 L1160 670 L1092 804 L1132 850 L1094 1020'],
+        ['violet', 1050, 410, 'M1186 272 L1098 340 L1126 398 L1038 462 L1060 510 L986 586'],
+        ['cyan', 760, 440, 'M1098 340 L1070 390 L1088 416 L1058 444'],
+        ['violet', 1700, 90, 'M792 -20 L828 84 L786 130 L840 246 L798 288 L868 404 L828 448 L906 574 L866 622 L932 760'],
+        ['white', 1000, 380, 'M840 246 L900 302 L870 348 L934 408'],
+        ['hot', 2200, 3640, 'M1584 28 L1508 108 L1540 156 L1452 276 L1496 326 L1408 442 L1454 488 L1368 604 L1416 652 L1340 782 L1382 832 L1344 1000'],
+        ['white', 2200, 3700, 'M1584 28 L1508 108 L1540 156 L1452 276 L1496 326 L1408 442 L1454 488 L1368 604 L1416 652 L1340 782 L1382 832 L1344 1000'],
+        ['violet', 1000, 3840, 'M1452 276 L1364 334 L1392 386 L1300 454 L1326 506 L1254 578'],
+        ['violet', 1500, 3760, 'M1038 -20 L1000 86 L1044 132 L982 256 L1024 304 L966 420 L1000 470 L946 586'],
+        ['hot', 1500, 3900, 'M-20 220 L88 260 L140 228 L244 332 L296 306 L408 420 L462 396 L572 500 L628 474 L738 566'],
+        ['white', 900, 3960, 'M244 332 L298 392 L274 422 L336 476'],
+      ];
+      const boltMarkup = boltDefs.map(([tone, len, delay, d]) =>
+        `<path class="synth-es__bolt synth-es__bolt--${tone}" style="--blen:${len}px;--bd:${delay}ms" d="${d}"></path>`
+      ).join('');
+      return `<svg class="synth-es__svg" viewBox="0 0 ${VW} ${VH}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">` +
+        '<defs>' +
+          '<radialGradient id="mechaSesGlow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#f3d4ff" stop-opacity="0.54"></stop><stop offset="0.42" stop-color="#9654ff" stop-opacity="0.3"></stop><stop offset="1" stop-color="#4320ff" stop-opacity="0"></stop></radialGradient>' +
+          '<linearGradient id="mechaSesCloudBack" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12052b"></stop><stop offset="0.7" stop-color="#341368"></stop><stop offset="1" stop-color="#6a2bb2"></stop></linearGradient>' +
+          '<linearGradient id="mechaSesCloudFront" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c0a42"></stop><stop offset="0.7" stop-color="#0b0420"></stop><stop offset="1" stop-color="#060214"></stop></linearGradient>' +
+          '<linearGradient id="mechaSesCloudLow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e1260" stop-opacity="0.2"></stop><stop offset="0.55" stop-color="#12062e" stop-opacity="0.92"></stop><stop offset="1" stop-color="#05020e"></stop></linearGradient>' +
+          '<linearGradient id="mechaSesRing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff65e2"></stop><stop offset="0.52" stop-color="#d59bff"></stop><stop offset="1" stop-color="#8d62ff"></stop></linearGradient>' +
+          '<radialGradient id="mechaSesSigilBg" cx="50%" cy="46%" r="62%"><stop offset="0" stop-color="#5e27a8"></stop><stop offset="0.52" stop-color="#260d54"></stop><stop offset="1" stop-color="#0c041f"></stop></radialGradient>' +
+          '<linearGradient id="mechaSesBolt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffaff"></stop><stop offset="0.36" stop-color="#ffd2ff"></stop><stop offset="0.72" stop-color="#ff66df"></stop><stop offset="1" stop-color="#b55dff"></stop></linearGradient>' +
+          '<pattern id="mechaSesGrid" width="72" height="72" patternUnits="userSpaceOnUse"><path d="M72 0H0V72" fill="none" stroke="#bf7dff" stroke-opacity="0.11" stroke-width="1"></path></pattern>' +
+        '</defs>' +
+        `<rect x="0" y="0" width="${VW}" height="${VH}" fill="url(#mechaSesGrid)"></rect>` +
+        '<ellipse class="synth-es__skyglow" cx="800" cy="450" rx="700" ry="430" fill="url(#mechaSesGlow)"></ellipse>' +
+        '<g class="synth-es__horizon">' + horizon + '</g>' +
+        '<g class="synth-es__orbit">' +
+          '<circle class="synth-es__ring synth-es__ring--outer" cx="800" cy="500" r="356"></circle>' +
+          '<circle class="synth-es__ring synth-es__ring--fine" cx="800" cy="500" r="330"></circle>' +
+          '<circle class="synth-es__ring synth-es__ring--mid" cx="800" cy="500" r="262"></circle>' +
+          '<circle class="synth-es__ring synth-es__ring--inner" cx="800" cy="500" r="205"></circle>' +
+          '<circle class="synth-es__ring synth-es__ring--hot" cx="800" cy="500" r="356"></circle>' +
+          ticks + nodes +
+          '<path class="synth-es__glyph" d="M800 80V148M800 852V920M372 500H452M1148 500H1228M800 344V392M800 608V656M650 500H744M856 500H950"></path>' +
+        '</g>' +
+        boltMarkup +
+        '<g class="synth-es__clouds">' +
+          '<path class="synth-es__cloud synth-es__cloud--back" d="M-100 -40H1700V72C1590 132 1492 112 1384 80C1288 128 1178 152 1070 108C978 146 872 152 776 98C676 142 572 144 484 104C386 140 278 138 190 96C100 122 2 110 -100 118Z"></path>' +
+          '<path class="synth-es__cloud synth-es__cloud--front" d="M-100 -40H1700V26C1584 78 1486 96 1388 58C1290 92 1190 112 1090 72C994 106 894 114 800 72C706 108 600 116 512 76C416 106 320 110 232 68C142 94 48 88 -100 70Z"></path>' +
+          '<path class="synth-es__cloud synth-es__cloud--low" d="M-100 1000V930C30 892 158 928 280 904C402 940 528 918 650 946C780 918 902 938 1032 904C1156 938 1290 900 1412 926C1528 898 1606 920 1700 900V1000Z"></path>' +
+        '</g>' +
+        '<ellipse class="synth-es__flare" cx="800" cy="520" rx="300" ry="290" fill="url(#mechaSesGlow)"></ellipse>' +
+        '<g transform="translate(800 500)">' +
+          '<g class="synth-es__sigil">' +
+            '<circle class="synth-es__sigil-bg" r="102"></circle>' +
+            '<circle class="synth-es__sigil-ring" r="86"></circle>' +
+            '<path class="synth-es__glyph" d="M-64 -38H-46V-56M64 -38H46V-56M-64 38H-46V56M64 38H46V56"></path>' +
+            '<g class="synth-es__sigil-rune"><path d="M14 -66L-42 8L-8 8L-26 72L48 -16L14 -16Z" fill="url(#mechaSesBolt)"></path></g>' +
+            '<circle cx="0" cy="0" r="112" fill="none" stroke="#ff66df" stroke-opacity="0.28" stroke-width="1.4" stroke-dasharray="3 15"></circle>' +
+          '</g>' +
+        '</g>' +
+      '</svg>';
+    }
+
     const ARMOR_SVG_MARKUP = buildArmorSvg();
+    const CRYO_ENTRANCE_WIND_MARKUP = buildCryoEntranceWindSvg();
+    const CRYO_ENTRANCE_CORNERS_MARKUP = buildCryoEntranceCornerSvg();
+    const CRYO_SURGE_SVG_MARKUP = buildCryoSurgeSvg();
     const EMBER_HONEY_SVG_MARKUP = buildEmberHoneycombSvg();
     const SYNTH_WALLPAPER_MARKUP = buildSynthWallpaperSvg();
     const FUTURE_WALLPAPER_MARKUP = buildFutureWallpaperSvg();
@@ -5954,6 +10204,23 @@ html[data-mecha-theme] .mecha-trigger__mark {
     const RHEIN_BREATH_RADAR_MARKUP = buildRheinBreathRadarSvg();
     const SYNTH_BREATH_LIGHTNING_MARKUP = buildSynthBreathLightningSvg();
     const OCEAN_BREATH_TIDE_MARKUP = buildOceanBreathTideSvg();
+    const OCEAN_ENTRANCE_VORTEX_MARKUP = buildOceanEntranceVortexSvg();
+    const OCEAN_ENTRANCE_WAVES_MARKUP = buildOceanEntranceWavesSvg();
+    const OCEAN_ENTRANCE_MANTA_MAIN_MARKUP = buildOceanEntranceMantaSvg('main');
+    const OCEAN_ENTRANCE_MANTA_SMALL_MARKUP = buildOceanEntranceMantaSvg('small');
+    const OCEAN_ENTRANCE_JELLY_LEFT_MARKUP = buildOceanEntranceJellySvg('left');
+    const OCEAN_ENTRANCE_JELLY_RIGHT_MARKUP = buildOceanEntranceJellySvg('right');
+    const OCEAN_ENTRANCE_BUBBLES_MARKUP = buildOceanEntranceBubblesMarkup();
+    const EMBER_ENTRANCE_LANES_MARKUP = buildEmberEntranceLanesSvg();
+    const RHEIN_ENTRANCE_DISC_MARKUP = buildRheinEntranceDiscSvg();
+    const RHEIN_ENTRANCE_SPARKS_MARKUP = buildRheinEntranceSparksMarkup();
+    const DREAM_WALLPAPER_MARKUP = buildDreamWallpaperSvg();
+    const DREAM_BREATH_IRIS_MARKUP = buildDreamBreathIrisSvg();
+    const DREAM_ENTRANCE_AURORA_MARKUP = buildDreamEntranceAuroraSvg();
+    const DREAM_ENTRANCE_RAIN_MARKUP = buildDreamEntranceRainSvg();
+    const DREAM_ENTRANCE_ROSETTE_MARKUP = buildDreamEntranceRosetteSvg();
+    const FUTURE_ENTRANCE_SCENE_MARKUP = buildFutureEntranceSceneSvg();
+    const SYNTH_ENTRANCE_STORM_MARKUP = buildSynthEntranceStormSvg();
 
     function MechaFrame() {
       return h('div', { className: 'mecha-frame', 'aria-hidden': true },
@@ -5994,6 +10261,11 @@ html[data-mecha-theme] .mecha-trigger__mark {
           className: 'mecha-ocean-breath-tide',
           'aria-hidden': true,
           dangerouslySetInnerHTML: { __html: OCEAN_BREATH_TIDE_MARKUP },
+        }),
+        h('span', {
+          className: 'mecha-dream-breath-iris',
+          'aria-hidden': true,
+          dangerouslySetInnerHTML: { __html: DREAM_BREATH_IRIS_MARKUP },
         }));
     }
 
@@ -6008,12 +10280,13 @@ html[data-mecha-theme] .mecha-trigger__mark {
         const layer = document.createElement('div');
         layer.className = 'mecha-wallpaper';
         layer.setAttribute('aria-hidden', 'true');
-        layer.innerHTML = `<div class="mecha-wallpaper__armor">${ARMOR_SVG_MARKUP}</div>` +
+        layer.innerHTML = `<div class="mecha-wallpaper__armor">${ARMOR_SVG_MARKUP}${CRYO_SURGE_SVG_MARKUP}</div>` +
           `<div class="mecha-wallpaper__ember">${EMBER_HONEY_SVG_MARKUP}</div>` +
           `<div class="mecha-wallpaper__synth">${SYNTH_WALLPAPER_MARKUP}</div>` +
           `<div class="mecha-wallpaper__future">${FUTURE_WALLPAPER_MARKUP}</div>` +
           `<div class="mecha-wallpaper__rhein">${RHEIN_WALLPAPER_MARKUP}</div>` +
-          `<div class="mecha-wallpaper__ocean">${OCEAN_WALLPAPER_MARKUP}</div>`;
+          `<div class="mecha-wallpaper__ocean">${OCEAN_WALLPAPER_MARKUP}</div>` +
+          `<div class="mecha-wallpaper__dream">${DREAM_WALLPAPER_MARKUP}</div>`;
         frame.insertBefore(layer, frame.firstChild);
         frame.classList.add('mecha-host-frame');
         return () => {
@@ -6031,7 +10304,8 @@ html[data-mecha-theme] .mecha-trigger__mark {
       const { busy, failed, choose, displayValue } = usePresetWriter(form, snapshot, presetValue, bridge);
       const activeDef = displayValue && displayValue !== 'off' ? PRESET_BY_KEY[displayValue] : null;
       const tone = statusTone(snapshot, busy, failed);
-      const disabled = !ready || !snapshot.writable;
+      const entrance = useEntranceState(bridge);
+      const disabled = !ready || !snapshot.writable || entrance.locked;
       const uiDef = activeDef || NEUTRAL;
       const activeCode = activeDef ? activeDef.code : (ready && displayValue === 'off' ? 'STOCK' : '—');
       const style = { '--ui-accent': uiDef.accentRgb, '--ui-accent2': uiDef.accent2Rgb };
@@ -6124,11 +10398,837 @@ html[data-mecha-theme] .mecha-trigger__mark {
       let ready = false;
       let applying = false;
       let disposed = false;
-      let activeTransition = null;
+      let switchLayer = null;
+      let switchFallbackTimer = 0;
       let reassertQueued = false;
-      const canTransition = () => typeof document.startViewTransition === 'function';
+      let cryoEntranceLayer = null;
+      let cryoEntranceFinish = null;
+      let oceanEntranceLayer = null;
+      let oceanEntranceFinish = null;
+      let emberEntranceLayer = null;
+      let emberEntranceFinish = null;
+      let rheinEntranceLayer = null;
+      let rheinEntranceFinish = null;
+      let dreamEntranceLayer = null;
+      let dreamEntranceFinish = null;
+      let futureEntranceLayer = null;
+      let futureEntranceFinish = null;
+      let synthEntranceLayer = null;
+      let synthEntranceFinish = null;
+      const entranceListeners = new Set();
+
+      const readEntranceFlag = (key) => {
+        try { return window.localStorage.getItem(key) === '1'; }
+        catch (_) { return false; }
+      };
+      const writeEntranceFlag = (key, on) => {
+        try {
+          if (on) window.localStorage.setItem(key, '1');
+          else window.localStorage.removeItem(key);
+        } catch (_) { /* preferences stay in memory when storage is unavailable */ }
+      };
+      const readEntranceDate = (keys) => {
+        try { return window.localStorage.getItem(keys.lastDate) || ''; }
+        catch (_) { return ''; }
+      };
+      const writeEntranceDate = (keys, value) => {
+        try {
+          if (value) window.localStorage.setItem(keys.lastDate, value);
+          else window.localStorage.removeItem(keys.lastDate);
+        } catch (_) { /* quota / privacy mode: the current page session still behaves */ }
+      };
+      const todayKey = () => {
+        const now = new Date();
+        return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      };
+      let cryoLastDate = readEntranceDate(CRYO_ENTRANCE_KEYS);
+      let oceanLastDate = readEntranceDate(OCEAN_ENTRANCE_KEYS);
+      let emberLastDate = readEntranceDate(EMBER_ENTRANCE_KEYS);
+      let rheinLastDate = readEntranceDate(RHEIN_ENTRANCE_KEYS);
+      let dreamLastDate = readEntranceDate(DREAM_ENTRANCE_KEYS);
+      let futureLastDate = readEntranceDate(FUTURE_ENTRANCE_KEYS);
+      let synthLastDate = readEntranceDate(SYNTH_ENTRANCE_KEYS);
+      let entranceState = {
+        disabled: readEntranceFlag(CRYO_ENTRANCE_KEYS.disabled),
+        loop: readEntranceFlag(CRYO_ENTRANCE_KEYS.loop),
+        locked: false,
+      };
+      let oceanEntranceState = {
+        disabled: readEntranceFlag(OCEAN_ENTRANCE_KEYS.disabled),
+        loop: readEntranceFlag(OCEAN_ENTRANCE_KEYS.loop),
+        locked: false,
+      };
+      let emberEntranceState = {
+        disabled: readEntranceFlag(EMBER_ENTRANCE_KEYS.disabled),
+        loop: readEntranceFlag(EMBER_ENTRANCE_KEYS.loop),
+        locked: false,
+      };
+      let rheinEntranceState = {
+        disabled: readEntranceFlag(RHEIN_ENTRANCE_KEYS.disabled),
+        loop: readEntranceFlag(RHEIN_ENTRANCE_KEYS.loop),
+        locked: false,
+      };
+      let dreamEntranceState = {
+        disabled: readEntranceFlag(DREAM_ENTRANCE_KEYS.disabled),
+        loop: readEntranceFlag(DREAM_ENTRANCE_KEYS.loop),
+        locked: false,
+      };
+      let futureEntranceState = {
+        disabled: readEntranceFlag(FUTURE_ENTRANCE_KEYS.disabled),
+        loop: readEntranceFlag(FUTURE_ENTRANCE_KEYS.loop),
+        locked: false,
+      };
+      let synthEntranceState = {
+        disabled: readEntranceFlag(SYNTH_ENTRANCE_KEYS.disabled),
+        loop: readEntranceFlag(SYNTH_ENTRANCE_KEYS.loop),
+        locked: false,
+      };
+      let entranceSnapshot = entranceState;
+      let oceanEntranceSnapshot = oceanEntranceState;
+      let emberEntranceSnapshot = emberEntranceState;
+      let rheinEntranceSnapshot = rheinEntranceState;
+      let dreamEntranceSnapshot = dreamEntranceState;
+      let futureEntranceSnapshot = futureEntranceState;
+      let synthEntranceSnapshot = synthEntranceState;
+      const syncEntrance = (patch) => {
+        entranceState = { ...entranceState, ...patch };
+        entranceSnapshot = entranceState;
+        for (const listener of entranceListeners) {
+          try { listener(); } catch (_) { /* keep notifying the remaining HUD subscribers */ }
+        }
+      };
+      const syncOceanEntrance = (patch) => {
+        oceanEntranceState = { ...oceanEntranceState, ...patch };
+        oceanEntranceSnapshot = oceanEntranceState;
+        for (const listener of entranceListeners) {
+          try { listener(); } catch (_) { /* keep notifying the remaining HUD subscribers */ }
+        }
+      };
+      const syncEmberEntrance = (patch) => {
+        emberEntranceState = { ...emberEntranceState, ...patch };
+        emberEntranceSnapshot = emberEntranceState;
+        for (const listener of entranceListeners) {
+          try { listener(); } catch (_) { /* keep notifying the remaining HUD subscribers */ }
+        }
+      };
+      const syncRheinEntrance = (patch) => {
+        rheinEntranceState = { ...rheinEntranceState, ...patch };
+        rheinEntranceSnapshot = rheinEntranceState;
+        for (const listener of entranceListeners) {
+          try { listener(); } catch (_) { /* keep notifying the remaining HUD subscribers */ }
+        }
+      };
+      const syncDreamEntrance = (patch) => {
+        dreamEntranceState = { ...dreamEntranceState, ...patch };
+        dreamEntranceSnapshot = dreamEntranceState;
+        for (const listener of entranceListeners) {
+          try { listener(); } catch (_) { /* keep notifying the remaining HUD subscribers */ }
+        }
+      };
+      const syncFutureEntrance = (patch) => {
+        futureEntranceState = { ...futureEntranceState, ...patch };
+        futureEntranceSnapshot = futureEntranceState;
+        for (const listener of entranceListeners) {
+          try { listener(); } catch (_) { /* keep notifying the remaining HUD subscribers */ }
+        }
+      };
+      const syncSynthEntrance = (patch) => {
+        synthEntranceState = { ...synthEntranceState, ...patch };
+        synthEntranceSnapshot = synthEntranceState;
+        for (const listener of entranceListeners) {
+          try { listener(); } catch (_) { /* keep notifying the remaining HUD subscribers */ }
+        }
+      };
+      // All ceremonies share one lock: while an opening is playing the HUD
+      // controls, pointer events and keyboard input stay frozen for every theme.
+      const setEntrancesLocked = (locked) => {
+        syncEntrance({ locked });
+        syncOceanEntrance({ locked });
+        syncEmberEntrance({ locked });
+        syncRheinEntrance({ locked });
+        syncDreamEntrance({ locked });
+        syncFutureEntrance({ locked });
+        syncSynthEntrance({ locked });
+      };
+      const entrancePrefs = {
+        subscribe: (listener) => {
+          entranceListeners.add(listener);
+          return () => entranceListeners.delete(listener);
+        },
+        getSnapshot: () => entranceSnapshot,
+        isLocked: () => entranceState.locked || oceanEntranceState.locked || emberEntranceState.locked || rheinEntranceState.locked || dreamEntranceState.locked || futureEntranceState.locked || synthEntranceState.locked,
+        toggleDisabled: () => {
+          if (entranceState.locked || oceanEntranceState.locked || emberEntranceState.locked || rheinEntranceState.locked || dreamEntranceState.locked || futureEntranceState.locked || synthEntranceState.locked) return;
+          const next = !entranceState.disabled;
+          writeEntranceFlag(ENTRANCE_MASTER_KEYS.disabled, next);
+          if (!next) {
+            // Re-enabling the master switch re-arms every theme's daily slot.
+            cryoLastDate = '';
+            oceanLastDate = '';
+            emberLastDate = '';
+            rheinLastDate = '';
+            dreamLastDate = '';
+            futureLastDate = '';
+            synthLastDate = '';
+            writeEntranceDate(CRYO_ENTRANCE_KEYS, '');
+            writeEntranceDate(OCEAN_ENTRANCE_KEYS, '');
+            writeEntranceDate(EMBER_ENTRANCE_KEYS, '');
+            writeEntranceDate(RHEIN_ENTRANCE_KEYS, '');
+            writeEntranceDate(DREAM_ENTRANCE_KEYS, '');
+            writeEntranceDate(FUTURE_ENTRANCE_KEYS, '');
+            writeEntranceDate(SYNTH_ENTRANCE_KEYS, '');
+          }
+          syncEntrance({ disabled: next });
+          syncOceanEntrance({ disabled: next });
+          syncEmberEntrance({ disabled: next });
+          syncRheinEntrance({ disabled: next });
+          syncDreamEntrance({ disabled: next });
+          syncFutureEntrance({ disabled: next });
+          syncSynthEntrance({ disabled: next });
+        },
+        toggleLoop: () => {
+          if (entranceState.locked || oceanEntranceState.locked || emberEntranceState.locked || rheinEntranceState.locked || dreamEntranceState.locked || futureEntranceState.locked || synthEntranceState.locked) return;
+          const next = !entranceState.loop;
+          writeEntranceFlag(ENTRANCE_MASTER_KEYS.loop, next);
+          syncEntrance({ loop: next });
+          syncOceanEntrance({ loop: next });
+          syncEmberEntrance({ loop: next });
+          syncRheinEntrance({ loop: next });
+          syncDreamEntrance({ loop: next });
+          syncFutureEntrance({ loop: next });
+          syncSynthEntrance({ loop: next });
+        },
+      };
 
       const clearSkin = () => { delete root.dataset.mechaTheme; };
+
+      const clearSwitchVeil = () => {
+        if (switchFallbackTimer) {
+          window.clearTimeout(switchFallbackTimer);
+          switchFallbackTimer = 0;
+        }
+        if (switchLayer) {
+          switchLayer.remove();
+          switchLayer = null;
+        }
+      };
+
+      const playSwitchVeil = (preset) => {
+        const def = PRESET_BY_KEY[preset] || NEUTRAL;
+        clearSwitchVeil();
+        const layer = document.createElement('div');
+        layer.className = 'mecha-switch-veil';
+        layer.setAttribute('aria-hidden', 'true');
+        layer.style.setProperty('--switch-accent-rgb', def.accentRgb || NEUTRAL.accentRgb);
+        layer.style.setProperty('--switch-accent2-rgb', def.accent2Rgb || NEUTRAL.accent2Rgb);
+        layer.style.setProperty('--switch-bg-rgb', def.bgRgb || NEUTRAL.bgRgb);
+        const finish = () => {
+          if (switchLayer !== layer) return;
+          window.clearTimeout(switchFallbackTimer);
+          switchFallbackTimer = 0;
+          switchLayer = null;
+          if (layer.isConnected) layer.remove();
+        };
+        layer.addEventListener('animationend', (event) => {
+          if (event.target === layer && event.animationName === 'mecha-switch-veil-out') finish();
+        });
+        document.body.appendChild(layer);
+        switchLayer = layer;
+        // Safety net for a hidden tab / cancelled animation: the overlay is
+        // opacity:0 at the end of its fill-mode and never blocks input anyway.
+        switchFallbackTimer = window.setTimeout(finish, 700);
+      };
+
+      const playCryoEntrance = () => {
+        if (disposed || entranceState.locked || oceanEntranceState.locked || emberEntranceState.locked || rheinEntranceState.locked || dreamEntranceState.locked || entranceState.disabled || typeof document === 'undefined') return false;
+        const today = todayKey();
+        if (!entranceState.loop && cryoLastDate === today) return false;
+        if (cryoEntranceFinish) cryoEntranceFinish();
+
+        const layer = document.createElement('div');
+        layer.className = 'mecha-cryo-entrance';
+        layer.setAttribute('role', 'status');
+        layer.setAttribute('aria-live', 'polite');
+        layer.setAttribute('aria-label', 'Cryo Protocol entrance animation playing. Theme switching and typing are temporarily locked.');
+        layer.innerHTML =
+          '<div class="mecha-cryo-entrance__flash" aria-hidden="true"></div>' +
+          '<div class="mecha-cryo-entrance__vignette" aria-hidden="true"></div>' +
+          '<div class="mecha-cryo-entrance__gale mecha-cryo-entrance__gale--a" aria-hidden="true"></div>' +
+          '<div class="mecha-cryo-entrance__gale mecha-cryo-entrance__gale--b" aria-hidden="true"></div>' +
+          `<div class="mecha-cryo-entrance__wind" aria-hidden="true">${CRYO_ENTRANCE_WIND_MARKUP}</div>` +
+          `<div class="mecha-cryo-entrance__corners" aria-hidden="true">${CRYO_ENTRANCE_CORNERS_MARKUP}</div>` +
+          '<div class="mecha-cryo-entrance__title" aria-hidden="true">' +
+            '<span class="mecha-cryo-entrance__eyebrow">CRYO PROTOCOL // FIRST DESCENT</span>' +
+            '<span class="mecha-cryo-entrance__main">极寒协议</span>' +
+            '<span class="mecha-cryo-entrance__rule"></span>' +
+            '<span class="mecha-cryo-entrance__sub">C R Y O   P R O T O C O L</span>' +
+          '</div>' +
+          '<span class="mecha-cryo-entrance__sr">极寒协议入场动画播放中，已暂时锁定主题切换与文字输入</span>';
+
+        const active = document.activeElement;
+        if (active && typeof active.blur === 'function' && active !== document.body && active !== layer) {
+          try { active.blur(); } catch (_) { /* focus already moved */ }
+        }
+        const blockEvents = [
+          'keydown', 'keypress', 'beforeinput', 'input', 'paste', 'copy', 'cut', 'drop', 'dragstart',
+          'compositionstart', 'compositionupdate', 'compositionend', 'focusin',
+          'pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'dblclick', 'contextmenu',
+          'wheel', 'touchstart', 'touchmove',
+        ];
+        const blocker = (event) => {
+          if (event.type === 'focusin' && event.target && event.target !== layer && !layer.contains(event.target)
+            && typeof event.target.blur === 'function') {
+            try { event.target.blur(); } catch (_) { /* external focus is ignored while locked */ }
+          }
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          event.stopPropagation();
+        };
+        const captureOpts = { capture: true, passive: false };
+        for (const type of blockEvents) window.addEventListener(type, blocker, captureOpts);
+
+        const timers = [];
+        const finish = () => {
+          if (cryoEntranceFinish !== finish) return;
+          cryoEntranceFinish = null;
+          for (const id of timers) window.clearTimeout(id);
+          timers.length = 0;
+          for (const type of blockEvents) window.removeEventListener(type, blocker, captureOpts);
+          if (layer.isConnected) layer.remove();
+          if (root.dataset.cryoEntrance) delete root.dataset.cryoEntrance;
+          if (cryoEntranceLayer === layer) cryoEntranceLayer = null;
+          if (!disposed && (entranceState.locked || oceanEntranceState.locked || emberEntranceState.locked || rheinEntranceState.locked || dreamEntranceState.locked || futureEntranceState.locked || synthEntranceState.locked)) setEntrancesLocked(false);
+        };
+        cryoEntranceFinish = finish;
+        cryoEntranceLayer = layer;
+        setEntrancesLocked(true);
+        root.dataset.cryoEntrance = 'wind';
+        document.body.appendChild(layer);
+        layer.addEventListener('animationend', (event) => {
+          if (event.target === layer && event.animationName === 'mecha-cryo-entrance-out') finish();
+        });
+        timers.push(window.setTimeout(() => {
+          if (cryoEntranceFinish !== finish) return;
+          root.dataset.cryoEntrance = 'surge';
+        }, CRYO_ENTRANCE_SURGE_AT_MS));
+        timers.push(window.setTimeout(() => {
+          if (cryoEntranceFinish !== finish) return;
+          if (root.dataset.cryoEntrance === 'surge') delete root.dataset.cryoEntrance;
+        }, CRYO_ENTRANCE_SURGE_OFF_MS));
+        timers.push(window.setTimeout(finish, CRYO_ENTRANCE_CLEANUP_MS));
+        cryoLastDate = today;
+        writeEntranceDate(CRYO_ENTRANCE_KEYS, today);
+        return true;
+      };
+
+      const playOceanEntrance = () => {
+        if (disposed || oceanEntranceState.locked || entranceState.locked || emberEntranceState.locked || rheinEntranceState.locked || dreamEntranceState.locked || entranceState.disabled || typeof document === 'undefined') return false;
+        const today = todayKey();
+        if (!entranceState.loop && oceanLastDate === today) return false;
+        if (oceanEntranceFinish) oceanEntranceFinish();
+
+        const layer = document.createElement('div');
+        layer.className = 'mecha-ocean-entrance';
+        layer.setAttribute('role', 'status');
+        layer.setAttribute('aria-live', 'polite');
+        layer.setAttribute('aria-label', 'Oceanism abyssal descent entrance animation playing. Theme switching and typing are temporarily locked.');
+        const chars = ['海', '洋', '主', '义'].map((ch, i) =>
+          `<span class="ocean-title__char" style="--i:${i}"><span class="ocean-title__ink">${ch}</span></span>`
+        ).join('');
+        layer.innerHTML =
+          '<div class="mecha-ocean-entrance__depth" aria-hidden="true"></div>' +
+          '<div class="mecha-ocean-entrance__surface" aria-hidden="true"></div>' +
+          '<div class="mecha-ocean-entrance__flash" aria-hidden="true"></div>' +
+          '<div class="mecha-ocean-entrance__shafts" aria-hidden="true"></div>' +
+          `<div class="mecha-ocean-entrance__vortex" aria-hidden="true">${OCEAN_ENTRANCE_VORTEX_MARKUP}</div>` +
+          `<div class="mecha-ocean-entrance__waves" aria-hidden="true">${OCEAN_ENTRANCE_WAVES_MARKUP}</div>` +
+          `<div class="mecha-ocean-entrance__jelly mecha-ocean-entrance__jelly--left" aria-hidden="true">${OCEAN_ENTRANCE_JELLY_LEFT_MARKUP}</div>` +
+          `<div class="mecha-ocean-entrance__jelly mecha-ocean-entrance__jelly--right" aria-hidden="true">${OCEAN_ENTRANCE_JELLY_RIGHT_MARKUP}</div>` +
+          `<div class="mecha-ocean-entrance__manta" aria-hidden="true">${OCEAN_ENTRANCE_MANTA_MAIN_MARKUP}</div>` +
+          `<div class="mecha-ocean-entrance__manta mecha-ocean-entrance__manta--small" aria-hidden="true">${OCEAN_ENTRANCE_MANTA_SMALL_MARKUP}</div>` +
+          `<div class="mecha-ocean-entrance__bubbles" aria-hidden="true">${OCEAN_ENTRANCE_BUBBLES_MARKUP}</div>` +
+          '<div class="mecha-ocean-entrance__vignette" aria-hidden="true"></div>' +
+          '<div class="mecha-ocean-entrance__title" aria-hidden="true">' +
+            '<span class="mecha-ocean-entrance__eyebrow">OCEANISM // ABYSSAL DESCENT</span>' +
+            `<span class="mecha-ocean-entrance__main">${chars}</span>` +
+            '<span class="mecha-ocean-entrance__rule"><i></i></span>' +
+            '<span class="mecha-ocean-entrance__sub">A B Y S S A L   T I D E</span>' +
+          '</div>' +
+          '<span class="mecha-ocean-entrance__sr">海洋主义深渊入场动画播放中，已暂时锁定主题切换与文字输入</span>';
+
+        const active = document.activeElement;
+        if (active && typeof active.blur === 'function' && active !== document.body && active !== layer) {
+          try { active.blur(); } catch (_) { /* focus already moved */ }
+        }
+        const blockEvents = [
+          'keydown', 'keypress', 'beforeinput', 'input', 'paste', 'copy', 'cut', 'drop', 'dragstart',
+          'compositionstart', 'compositionupdate', 'compositionend', 'focusin',
+          'pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'dblclick', 'contextmenu',
+          'wheel', 'touchstart', 'touchmove',
+        ];
+        const blocker = (event) => {
+          if (event.type === 'focusin' && event.target && event.target !== layer && !layer.contains(event.target)
+            && typeof event.target.blur === 'function') {
+            try { event.target.blur(); } catch (_) { /* external focus is ignored while locked */ }
+          }
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          event.stopPropagation();
+        };
+        const captureOpts = { capture: true, passive: false };
+        for (const type of blockEvents) window.addEventListener(type, blocker, captureOpts);
+
+        const timers = [];
+        const finish = () => {
+          if (oceanEntranceFinish !== finish) return;
+          oceanEntranceFinish = null;
+          for (const id of timers) window.clearTimeout(id);
+          timers.length = 0;
+          for (const type of blockEvents) window.removeEventListener(type, blocker, captureOpts);
+          if (layer.isConnected) layer.remove();
+          if (root.dataset.oceanEntrance) delete root.dataset.oceanEntrance;
+          if (oceanEntranceLayer === layer) oceanEntranceLayer = null;
+          if (!disposed && (entranceState.locked || oceanEntranceState.locked || emberEntranceState.locked || rheinEntranceState.locked || dreamEntranceState.locked || futureEntranceState.locked || synthEntranceState.locked)) setEntrancesLocked(false);
+        };
+        oceanEntranceFinish = finish;
+        oceanEntranceLayer = layer;
+        setEntrancesLocked(true);
+        document.body.appendChild(layer);
+        layer.addEventListener('animationend', (event) => {
+          if (event.target === layer && event.animationName === 'mecha-ocean-entrance-out') finish();
+        });
+        timers.push(window.setTimeout(() => {
+          if (oceanEntranceFinish !== finish) return;
+          root.dataset.oceanEntrance = 'pulse';
+        }, OCEAN_ENTRANCE_SURGE_AT_MS));
+        timers.push(window.setTimeout(() => {
+          if (oceanEntranceFinish !== finish) return;
+          if (root.dataset.oceanEntrance === 'pulse') delete root.dataset.oceanEntrance;
+        }, OCEAN_ENTRANCE_SURGE_OFF_MS));
+        timers.push(window.setTimeout(finish, OCEAN_ENTRANCE_CLEANUP_MS));
+        oceanLastDate = today;
+        writeEntranceDate(OCEAN_ENTRANCE_KEYS, today);
+        return true;
+      };
+
+      const playEmberEntrance = () => {
+        if (disposed || emberEntranceState.locked || oceanEntranceState.locked || entranceState.locked || rheinEntranceState.locked || dreamEntranceState.locked || entranceState.disabled || typeof document === 'undefined') return false;
+        const today = todayKey();
+        if (!entranceState.loop && emberLastDate === today) return false;
+        if (emberEntranceFinish) emberEntranceFinish();
+
+        const layer = document.createElement('div');
+        layer.className = 'mecha-ember-entrance';
+        layer.setAttribute('role', 'status');
+        layer.setAttribute('aria-live', 'polite');
+        layer.setAttribute('aria-label', 'Ember Protocol forge convergence entrance animation playing. Theme switching and typing are temporarily locked.');
+        layer.innerHTML =
+          '<div class="mecha-ember-entrance__depth" aria-hidden="true"></div>' +
+          '<div class="mecha-ember-entrance__ambient" aria-hidden="true"></div>' +
+          `<div class="mecha-ember-entrance__lanes" aria-hidden="true">${EMBER_ENTRANCE_LANES_MARKUP}</div>` +
+          '<div class="mecha-ember-entrance__pool" aria-hidden="true"></div>' +
+          '<div class="mecha-ember-entrance__title" aria-hidden="true">' +
+            '<span class="mecha-ember-entrance__eyebrow">EMBER PROTOCOL // FORGE CONVERGENCE</span>' +
+            '<span class="mecha-ember-entrance__main"><span class="ember-title__ink">熔金协议</span></span>' +
+            '<span class="mecha-ember-entrance__rule"><i></i></span>' +
+            '<span class="mecha-ember-entrance__sub"><span>E M B E R</span><span>P R O T O C O L</span></span>' +
+          '</div>' +
+          '<div class="mecha-ember-entrance__vignette" aria-hidden="true"></div>' +
+          '<span class="mecha-ember-entrance__sr">熔金协议入场动画播放中，已暂时锁定主题切换与文字输入</span>';
+
+        const active = document.activeElement;
+        if (active && typeof active.blur === 'function' && active !== document.body && active !== layer) {
+          try { active.blur(); } catch (_) { /* focus already moved */ }
+        }
+        const blockEvents = [
+          'keydown', 'keypress', 'beforeinput', 'input', 'paste', 'copy', 'cut', 'drop', 'dragstart',
+          'compositionstart', 'compositionupdate', 'compositionend', 'focusin',
+          'pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'dblclick', 'contextmenu',
+          'wheel', 'touchstart', 'touchmove',
+        ];
+        const blocker = (event) => {
+          if (event.type === 'focusin' && event.target && event.target !== layer && !layer.contains(event.target)
+            && typeof event.target.blur === 'function') {
+            try { event.target.blur(); } catch (_) { /* external focus is ignored while locked */ }
+          }
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          event.stopPropagation();
+        };
+        const captureOpts = { capture: true, passive: false };
+        for (const type of blockEvents) window.addEventListener(type, blocker, captureOpts);
+
+        const timers = [];
+        const finish = () => {
+          if (emberEntranceFinish !== finish) return;
+          emberEntranceFinish = null;
+          for (const id of timers) window.clearTimeout(id);
+          timers.length = 0;
+          for (const type of blockEvents) window.removeEventListener(type, blocker, captureOpts);
+          if (layer.isConnected) layer.remove();
+          if (emberEntranceLayer === layer) emberEntranceLayer = null;
+          if (!disposed && (entranceState.locked || oceanEntranceState.locked || emberEntranceState.locked || rheinEntranceState.locked || dreamEntranceState.locked || futureEntranceState.locked || synthEntranceState.locked)) setEntrancesLocked(false);
+        };
+        emberEntranceFinish = finish;
+        emberEntranceLayer = layer;
+        setEntrancesLocked(true);
+        document.body.appendChild(layer);
+        layer.addEventListener('animationend', (event) => {
+          if (event.target === layer && event.animationName === 'mecha-ember-entrance-out') finish();
+        });
+        timers.push(window.setTimeout(finish, EMBER_ENTRANCE_CLEANUP_MS));
+        emberLastDate = today;
+        writeEntranceDate(EMBER_ENTRANCE_KEYS, today);
+        return true;
+      };
+
+      const playRheinEntrance = () => {
+        if (disposed || rheinEntranceState.locked || entranceState.locked || oceanEntranceState.locked || emberEntranceState.locked || dreamEntranceState.locked || entranceState.disabled || typeof document === 'undefined') return false;
+        const today = todayKey();
+        if (!entranceState.loop && rheinLastDate === today) return false;
+        if (rheinEntranceFinish) rheinEntranceFinish();
+
+        const doorMarkup = (kind) => {
+          const upper = kind === 'upper';
+          return `<div class="mecha-rhein-door mecha-rhein-door--${kind}">` +
+            '<div class="mecha-rhein-door__plate"></div>' +
+            '<div class="mecha-rhein-door__ribs mecha-rhein-door__ribs--left"></div>' +
+            '<div class="mecha-rhein-door__ribs mecha-rhein-door__ribs--right"></div>' +
+            '<div class="mecha-rhein-door__frame"></div>' +
+            '<div class="mecha-rhein-door__hazard"></div>' +
+            '<div class="mecha-rhein-door__rivets mecha-rhein-door__rivets--a"></div>' +
+            '<div class="mecha-rhein-door__rivets mecha-rhein-door__rivets--b"></div>' +
+            '<div class="mecha-rhein-door__stamp mecha-rhein-door__stamp--left"><b>RHEINMETALL</b><span>' +
+              (upper ? 'OBERE TORHÄLFTE // 01' : 'UNTERE TORHÄLFTE // 02') +
+            '</span></div>' +
+            '<div class="mecha-rhein-door__stamp mecha-rhein-door__stamp--right"><b>GATE LOCK</b><span>' +
+              (upper ? 'UPPER CARRIER // A' : 'LOWER ANVIL // B') +
+            '</span></div>' +
+            '<div class="mecha-rhein-door__seam"></div>' +
+            (upper
+              ? '<div class="mecha-rhein-entrance__carrier" aria-hidden="true"><div class="mecha-rhein-entrance__disc">' + RHEIN_ENTRANCE_DISC_MARKUP + '</div></div>'
+              : '') +
+          '</div>';
+        };
+
+        const layer = document.createElement('div');
+        layer.className = 'mecha-rhein-entrance';
+        layer.setAttribute('role', 'status');
+        layer.setAttribute('aria-live', 'polite');
+        layer.setAttribute('aria-label', 'Rheinmetall gate-lock entrance animation playing. Theme switching and typing are temporarily locked.');
+        layer.innerHTML =
+          '<div class="mecha-rhein-entrance__depth" aria-hidden="true"></div>' +
+          '<div class="mecha-rhein-entrance__ambient" aria-hidden="true"></div>' +
+          '<div class="mecha-rhein-entrance__doors" aria-hidden="true">' +
+            doorMarkup('lower') + doorMarkup('upper') +
+          '</div>' +
+          '<div class="mecha-rhein-entrance__impact" aria-hidden="true"></div>' +
+          '<div class="mecha-rhein-entrance__lock-glow" aria-hidden="true"></div>' +
+          `<div class="mecha-rhein-entrance__sparks" aria-hidden="true">${RHEIN_ENTRANCE_SPARKS_MARKUP}</div>` +
+          '<div class="mecha-rhein-entrance__title" aria-hidden="true">' +
+            '<span class="mecha-rhein-entrance__eyebrow">RHEINMETALL // GATE LOCK PROTOCOL</span>' +
+            '<span class="mecha-rhein-entrance__main"><span class="rhein-title__ink">莱茵金属</span></span>' +
+            '<span class="mecha-rhein-entrance__rule"><i></i></span>' +
+            '<span class="mecha-rhein-entrance__sub">R H E I N M E T A L L</span>' +
+          '</div>' +
+          '<div class="mecha-rhein-entrance__vignette" aria-hidden="true"></div>' +
+          '<span class="mecha-rhein-entrance__sr">莱茵金属入场动画播放中，已暂时锁定主题切换与文字输入</span>';
+
+        const active = document.activeElement;
+        if (active && typeof active.blur === 'function' && active !== document.body && active !== layer) {
+          try { active.blur(); } catch (_) { /* focus already moved */ }
+        }
+        const blockEvents = [
+          'keydown', 'keypress', 'beforeinput', 'input', 'paste', 'copy', 'cut', 'drop', 'dragstart',
+          'compositionstart', 'compositionupdate', 'compositionend', 'focusin',
+          'pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'dblclick', 'contextmenu',
+          'wheel', 'touchstart', 'touchmove',
+        ];
+        const blocker = (event) => {
+          if (event.type === 'focusin' && event.target && event.target !== layer && !layer.contains(event.target)
+            && typeof event.target.blur === 'function') {
+            try { event.target.blur(); } catch (_) { /* external focus is ignored while locked */ }
+          }
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          event.stopPropagation();
+        };
+        const captureOpts = { capture: true, passive: false };
+        for (const type of blockEvents) window.addEventListener(type, blocker, captureOpts);
+
+        const timers = [];
+        const finish = () => {
+          if (rheinEntranceFinish !== finish) return;
+          rheinEntranceFinish = null;
+          for (const id of timers) window.clearTimeout(id);
+          timers.length = 0;
+          for (const type of blockEvents) window.removeEventListener(type, blocker, captureOpts);
+          if (layer.isConnected) layer.remove();
+          if (rheinEntranceLayer === layer) rheinEntranceLayer = null;
+          if (!disposed && (entranceState.locked || oceanEntranceState.locked || emberEntranceState.locked || rheinEntranceState.locked || dreamEntranceState.locked || futureEntranceState.locked || synthEntranceState.locked)) setEntrancesLocked(false);
+        };
+        rheinEntranceFinish = finish;
+        rheinEntranceLayer = layer;
+        setEntrancesLocked(true);
+        document.body.appendChild(layer);
+        layer.addEventListener('animationend', (event) => {
+          if (event.target === layer && event.animationName === 'mecha-rhein-entrance-out') finish();
+        });
+        timers.push(window.setTimeout(finish, RHEIN_ENTRANCE_CLEANUP_MS));
+        rheinLastDate = today;
+        writeEntranceDate(RHEIN_ENTRANCE_KEYS, today);
+        return true;
+      };
+
+      const playDreamEntrance = () => {
+        if (disposed || dreamEntranceState.locked || synthEntranceState.locked || entranceState.locked || oceanEntranceState.locked || emberEntranceState.locked || rheinEntranceState.locked || futureEntranceState.locked || entranceState.disabled || typeof document === 'undefined') return false;
+        const today = todayKey();
+        if (!entranceState.loop && dreamLastDate === today) return false;
+        if (dreamEntranceFinish) dreamEntranceFinish();
+
+        const layer = document.createElement('div');
+        layer.className = 'mecha-dream-entrance';
+        layer.setAttribute('role', 'status');
+        layer.setAttribute('aria-live', 'polite');
+        layer.setAttribute('aria-label', 'AI Dream oneiric synthesis entrance animation playing. Theme switching and typing are temporarily locked.');
+        const chars = Array.from('AI之梦').map((ch, i) =>
+          `<i style="--ci:${i}">${ch}</i>`
+        ).join('');
+        layer.innerHTML =
+          '<div class="mecha-dream-entrance__backdrop" aria-hidden="true"></div>' +
+          `<div class="mecha-dream-entrance__aurora" aria-hidden="true">${DREAM_ENTRANCE_AURORA_MARKUP}</div>` +
+          `<div class="mecha-dream-entrance__rain" aria-hidden="true">${DREAM_ENTRANCE_RAIN_MARKUP}</div>` +
+          `<div class="dream-entrance__portal" aria-hidden="true">${DREAM_ENTRANCE_ROSETTE_MARKUP}</div>` +
+          '<div class="dream-entrance__title" aria-hidden="true">' +
+            '<span class="dream-et__eyebrow">AI DREAM // ONEIRIC SYNTHESIS</span>' +
+            `<strong class="dream-et__main">${chars}</strong>` +
+            '<span class="dream-et__rule"><i></i></span>' +
+            '<span class="dream-et__sub">A I   D R E A M</span>' +
+          '</div>' +
+          '<div class="mecha-dream-entrance__veil" aria-hidden="true"></div>' +
+          '<span class="mecha-dream-entrance__sr">AI 之梦梦境入场动画播放中，已暂时锁定主题切换与文字输入</span>';
+
+        const active = document.activeElement;
+        if (active && typeof active.blur === 'function' && active !== document.body && active !== layer) {
+          try { active.blur(); } catch (_) { /* focus already moved */ }
+        }
+        const blockEvents = [
+          'keydown', 'keypress', 'beforeinput', 'input', 'paste', 'copy', 'cut', 'drop', 'dragstart',
+          'compositionstart', 'compositionupdate', 'compositionend', 'focusin',
+          'pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'dblclick', 'contextmenu',
+          'wheel', 'touchstart', 'touchmove',
+        ];
+        const blocker = (event) => {
+          if (event.type === 'focusin' && event.target && event.target !== layer && !layer.contains(event.target)
+            && typeof event.target.blur === 'function') {
+            try { event.target.blur(); } catch (_) { /* external focus is ignored while locked */ }
+          }
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          event.stopPropagation();
+        };
+        const captureOpts = { capture: true, passive: false };
+        for (const type of blockEvents) window.addEventListener(type, blocker, captureOpts);
+
+        const timers = [];
+        const finish = () => {
+          if (dreamEntranceFinish !== finish) return;
+          dreamEntranceFinish = null;
+          for (const id of timers) window.clearTimeout(id);
+          timers.length = 0;
+          for (const type of blockEvents) window.removeEventListener(type, blocker, captureOpts);
+          if (layer.isConnected) layer.remove();
+          if (root.dataset.dreamEntrance) delete root.dataset.dreamEntrance;
+          if (dreamEntranceLayer === layer) dreamEntranceLayer = null;
+          if (!disposed && (entranceState.locked || oceanEntranceState.locked || emberEntranceState.locked || rheinEntranceState.locked || dreamEntranceState.locked || futureEntranceState.locked || synthEntranceState.locked)) setEntrancesLocked(false);
+        };
+        dreamEntranceFinish = finish;
+        dreamEntranceLayer = layer;
+        setEntrancesLocked(true);
+        document.body.appendChild(layer);
+        layer.addEventListener('animationend', (event) => {
+          if (event.target === layer && event.animationName === 'mecha-dream-entrance-exit') finish();
+        });
+        timers.push(window.setTimeout(() => {
+          if (dreamEntranceFinish !== finish) return;
+          root.dataset.dreamEntrance = 'bloom';
+        }, DREAM_ENTRANCE_SURGE_AT_MS));
+        timers.push(window.setTimeout(() => {
+          if (dreamEntranceFinish !== finish) return;
+          if (root.dataset.dreamEntrance === 'bloom') delete root.dataset.dreamEntrance;
+        }, DREAM_ENTRANCE_SURGE_OFF_MS));
+        timers.push(window.setTimeout(finish, DREAM_ENTRANCE_CLEANUP_MS));
+        dreamLastDate = today;
+        writeEntranceDate(DREAM_ENTRANCE_KEYS, today);
+        return true;
+      };
+
+      // FUTURE // ORBITAL AEGIS BOOT: white-cyan holo gantry + AEGIS head.
+      const playFutureEntrance = () => {
+        if (disposed || futureEntranceState.locked || synthEntranceState.locked || entranceState.locked || oceanEntranceState.locked || emberEntranceState.locked || rheinEntranceState.locked || dreamEntranceState.locked || entranceState.disabled || typeof document === 'undefined') return false;
+        const today = todayKey();
+        if (!entranceState.loop && futureLastDate === today) return false;
+        if (futureEntranceFinish) futureEntranceFinish();
+
+        const layer = document.createElement('div');
+        layer.className = 'mecha-future-entrance';
+        layer.setAttribute('role', 'status');
+        layer.setAttribute('aria-live', 'polite');
+        layer.setAttribute('aria-label', 'Future Mecha orbital AEGIS boot entrance animation playing. Theme switching and typing are temporarily locked.');
+        const chars = Array.from('未来机甲').map((ch, i) =>
+          `<i style="--ci:${i}">${ch}</i>`
+        ).join('');
+        layer.innerHTML =
+          `<div class="mecha-future-entrance__scene" aria-hidden="true">${FUTURE_ENTRANCE_SCENE_MARKUP}</div>` +
+          '<div class="mecha-future-entrance__flare" aria-hidden="true"></div>' +
+          '<div class="mecha-future-entrance__scan" aria-hidden="true"></div>' +
+          '<div class="mecha-future-entrance__frame" aria-hidden="true"></div>' +
+          '<div class="mecha-future-entrance__hud" aria-hidden="true"><span>ORBITAL AEGIS // BOOT SEQUENCE</span><span>UPLINK 98.6% // SYNC</span></div>' +
+          '<div class="mecha-future-entrance__title" aria-hidden="true">' +
+            '<span class="future-et__eyebrow">AERO FRAME // MK.V · ORBITAL AEGIS</span>' +
+            `<strong class="future-et__main">${chars}</strong>` +
+            '<span class="future-et__sub">F U T U R E   M E C H A</span>' +
+          '</div>' +
+          '<div class="mecha-future-entrance__telemetry" aria-hidden="true"><span>AEGIS CORE // ONLINE</span><span>RAIL SYNC 100% // PILOT LINK READY</span></div>' +
+          '<span class="mecha-dream-entrance__sr">未来机甲轨道神盾启动入场动画播放中，已暂时锁定主题切换与文字输入</span>';
+
+        const active = document.activeElement;
+        if (active && typeof active.blur === 'function' && active !== document.body && active !== layer) {
+          try { active.blur(); } catch (_) { /* focus already moved */ }
+        }
+        const blockEvents = [
+          'keydown', 'keypress', 'beforeinput', 'input', 'paste', 'copy', 'cut', 'drop', 'dragstart',
+          'compositionstart', 'compositionupdate', 'compositionend', 'focusin',
+          'pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'dblclick', 'contextmenu',
+          'wheel', 'touchstart', 'touchmove',
+        ];
+        const blocker = (event) => {
+          if (event.type === 'focusin' && event.target && event.target !== layer && !layer.contains(event.target)
+            && typeof event.target.blur === 'function') {
+            try { event.target.blur(); } catch (_) { /* external focus is ignored while locked */ }
+          }
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          event.stopPropagation();
+        };
+        const captureOpts = { capture: true, passive: false };
+        for (const type of blockEvents) window.addEventListener(type, blocker, captureOpts);
+
+        const timers = [];
+        const finish = () => {
+          if (futureEntranceFinish !== finish) return;
+          futureEntranceFinish = null;
+          for (const id of timers) window.clearTimeout(id);
+          timers.length = 0;
+          for (const type of blockEvents) window.removeEventListener(type, blocker, captureOpts);
+          if (layer.isConnected) layer.remove();
+          if (root.dataset.futureEntrance) delete root.dataset.futureEntrance;
+          if (futureEntranceLayer === layer) futureEntranceLayer = null;
+          if (!disposed && (entranceState.locked || oceanEntranceState.locked || emberEntranceState.locked || rheinEntranceState.locked || dreamEntranceState.locked || futureEntranceState.locked || synthEntranceState.locked)) setEntrancesLocked(false);
+        };
+        futureEntranceFinish = finish;
+        futureEntranceLayer = layer;
+        setEntrancesLocked(true);
+        document.body.appendChild(layer);
+        layer.addEventListener('animationend', (event) => {
+          if (event.target === layer && event.animationName === 'mecha-future-entrance-exit') finish();
+        });
+        timers.push(window.setTimeout(finish, FUTURE_ENTRANCE_CLEANUP_MS));
+        futureLastDate = today;
+        writeEntranceDate(FUTURE_ENTRANCE_KEYS, today);
+        return true;
+      };
+
+      // SYNTH // THUNDER PROTOCOL: violet stormfront, twin arc strikes and a
+      // glitching title. The real SYNTH wallpaper is revealed underneath at
+      // the end of the last thunder fade.
+      const playSynthEntrance = () => {
+        if (disposed || synthEntranceState.locked || entranceState.locked || oceanEntranceState.locked || emberEntranceState.locked || rheinEntranceState.locked || dreamEntranceState.locked || futureEntranceState.locked || entranceState.disabled || typeof document === 'undefined') return false;
+        const today = todayKey();
+        if (!entranceState.loop && synthLastDate === today) return false;
+        if (synthEntranceFinish) synthEntranceFinish();
+
+        const layer = document.createElement('div');
+        layer.className = 'mecha-synth-entrance';
+        layer.setAttribute('role', 'status');
+        layer.setAttribute('aria-live', 'polite');
+        layer.setAttribute('aria-label', 'Synth Protocol thunder opening animation playing. Theme switching and typing are temporarily locked.');
+        const chars = Array.from('幻紫协议').map((ch, i) =>
+          `<i data-ch="${ch}" style="--ci:${i}">${ch}</i>`
+        ).join('');
+        layer.innerHTML =
+          '<div class="mecha-synth-entrance__sky" aria-hidden="true"></div>' +
+          `<div class="mecha-synth-entrance__storm" aria-hidden="true">${SYNTH_ENTRANCE_STORM_MARKUP}</div>` +
+          '<div class="mecha-synth-entrance__rounds" aria-hidden="true"></div>' +
+          '<div class="mecha-synth-entrance__rain" aria-hidden="true"></div>' +
+          '<div class="mecha-synth-entrance__flash" aria-hidden="true"></div>' +
+          '<div class="mecha-synth-entrance__glitch" aria-hidden="true"></div>' +
+          '<div class="mecha-synth-entrance__frame" aria-hidden="true"></div>' +
+          '<div class="mecha-synth-entrance__hud" aria-hidden="true"><span>SYNTH PROTOCOL // THUNDER PROTOCOL</span><span>VOLTAGE 7.2 MV // ARC STABLE</span></div>' +
+          '<div class="mecha-synth-entrance__title" aria-hidden="true">' +
+            '<span class="synth-et__eyebrow">SYNTH PROTOCOL // STORM BREACH</span>' +
+            `<strong class="synth-et__main">${chars}</strong>` +
+            '<span class="synth-et__rule"></span>' +
+            '<span class="synth-et__sub">S Y N T H   P R O T O C O L</span>' +
+          '</div>' +
+          '<div class="mecha-synth-entrance__telemetry" aria-hidden="true"><span>NEON GRID // OVERCLOCKED</span><span>ARC LOCK 98.6% // PURGE READY</span></div>' +
+          '<span class="mecha-dream-entrance__sr">幻紫协议雷霆开场动画播放中，已暂时锁定主题切换与文字输入</span>';
+
+        const active = document.activeElement;
+        if (active && typeof active.blur === 'function' && active !== document.body && active !== layer) {
+          try { active.blur(); } catch (_) { /* focus already moved */ }
+        }
+        const blockEvents = [
+          'keydown', 'keypress', 'beforeinput', 'input', 'paste', 'copy', 'cut', 'drop', 'dragstart',
+          'compositionstart', 'compositionupdate', 'compositionend', 'focusin',
+          'pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'dblclick', 'contextmenu',
+          'wheel', 'touchstart', 'touchmove',
+        ];
+        const blocker = (event) => {
+          if (event.type === 'focusin' && event.target && event.target !== layer && !layer.contains(event.target)
+            && typeof event.target.blur === 'function') {
+            try { event.target.blur(); } catch (_) { /* external focus is ignored while locked */ }
+          }
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          event.stopPropagation();
+        };
+        const captureOpts = { capture: true, passive: false };
+        for (const type of blockEvents) window.addEventListener(type, blocker, captureOpts);
+
+        const timers = [];
+        const finish = () => {
+          if (synthEntranceFinish !== finish) return;
+          synthEntranceFinish = null;
+          for (const id of timers) window.clearTimeout(id);
+          timers.length = 0;
+          for (const type of blockEvents) window.removeEventListener(type, blocker, captureOpts);
+          if (layer.isConnected) layer.remove();
+          if (synthEntranceLayer === layer) synthEntranceLayer = null;
+          if (!disposed && (entranceState.locked || oceanEntranceState.locked || emberEntranceState.locked || rheinEntranceState.locked || dreamEntranceState.locked || futureEntranceState.locked || synthEntranceState.locked)) setEntrancesLocked(false);
+        };
+        synthEntranceFinish = finish;
+        synthEntranceLayer = layer;
+        setEntrancesLocked(true);
+        document.body.appendChild(layer);
+        layer.addEventListener('animationend', (event) => {
+          if (event.target === layer && event.animationName === 'mecha-synth-entrance-out') finish();
+        });
+        timers.push(window.setTimeout(finish, SYNTH_ENTRANCE_CLEANUP_MS));
+        synthLastDate = today;
+        writeEntranceDate(SYNTH_ENTRANCE_KEYS, today);
+        return true;
+      };
+
+      const entrancePlayers = {
+        cryo: playCryoEntrance,
+        ember: playEmberEntrance,
+        ocean: playOceanEntrance,
+        rheinmetall: playRheinEntrance,
+        dream: playDreamEntrance,
+        future: playFutureEntrance,
+        synth: playSynthEntrance,
+      };
 
       const commitPreset = (preset) => {
         if (!PRESET_BY_KEY[preset]) preset = 'cryo';
@@ -6153,21 +11253,18 @@ html[data-mecha-theme] .mecha-trigger__mark {
 
       const applyPreset = (preset, animate) => {
         if (!PRESET_BY_KEY[preset]) preset = 'cryo';
-        if (animate && canTransition()) {
+        // Commit in the same task as the click (no next-frame snapshot and no
+        // full-page rasterisation); only play the light veil when replacing
+        // an already visible finish, not on boot, HMR restore or first adopt.
+        const changing = animate && visualPreset !== null && visualPreset !== preset;
+        let entranceStarted = false;
+        if (changing) {
           try {
-            const transition = document.startViewTransition(() => commitPreset(preset));
-            activeTransition = transition;
-            const release = () => { if (activeTransition === transition) activeTransition = null; };
-            if (transition.finished && typeof transition.finished.then === 'function') {
-              transition.finished.then(release, release);
-            } else {
-              release();
-            }
-            return;
-          } catch (error) {
-            console.warn('[mecha-theme] view transition unavailable', error);
-          }
+            const playEntrance = entrancePlayers[preset];
+            if (playEntrance) entranceStarted = playEntrance();
+          } catch (error) { console.warn('[mecha-theme] entrance unavailable', error); }
         }
+        if (changing && !entranceStarted) playSwitchVeil(preset);
         commitPreset(preset);
       };
 
@@ -6183,6 +11280,7 @@ html[data-mecha-theme] .mecha-trigger__mark {
           const target = configPreset || 'off';
           if (visualPreset !== target) applyPreset(target, true);
         },
+        entrance: entrancePrefs,
       };
 
       const scheduleReassert = () => {
@@ -6276,10 +11374,15 @@ html[data-mecha-theme] .mecha-trigger__mark {
       ctx.effect(() => () => {
         disposed = true;
         previewTarget = null;
-        if (activeTransition && typeof activeTransition.skipTransition === 'function') {
-          try { activeTransition.skipTransition(); } catch (_) { /* already finished */ }
-        }
-        activeTransition = null;
+        clearSwitchVeil();
+        if (cryoEntranceFinish) cryoEntranceFinish();
+        if (oceanEntranceFinish) oceanEntranceFinish();
+        if (emberEntranceFinish) emberEntranceFinish();
+        if (rheinEntranceFinish) rheinEntranceFinish();
+        if (dreamEntranceFinish) dreamEntranceFinish();
+        if (futureEntranceFinish) futureEntranceFinish();
+        if (synthEntranceFinish) synthEntranceFinish();
+        entranceListeners.clear();
         if (typeof offForm === 'function') offForm();
         if (typeof offTheme === 'function') offTheme();
         clearSkin();
